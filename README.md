@@ -41,6 +41,8 @@ The public inbox is `official@kikoragear.com`. Set it in `src/lib/site.ts` for t
 
 Never commit credentials. `.env.example` contains public defaults and empty placeholders for server credentials and sender addresses. Missing email configuration returns a clear unavailable response and an email-app fallback. Do not test the live forms with invented addresses.
 
+All subscribers receive the same English studio letter in HTML and plain text. English, Chinese and Japanese links lead to `/letters/welcome/en`, `/letters/welcome/zh` and `/letters/welcome/ja`. The translations share the email template and never include recipient data. Edit the copy in `src/lib/newsletter-copy.ts`.
+
 Newsletter notifications go to the three team inboxes listed in `src/app/api/newsletter/route.ts`. This feature does not store a subscriber database, deduplicate signups, schedule campaigns or manage an unsubscribe list. The existing reply-to-unsubscribe contact option remains available. Release buttons open a shared, localized email dialog in place. The collection preview changes with the entry point; all signups use the same newsletter and consent. The newsletter tests mock all provider calls and send no email.
 
 Mail APIs allow the current `kikoragear.com` and `www.kikoragear.com` origins, plus same-origin requests for previews and local development. Origin checks are not authentication for non-browser clients.

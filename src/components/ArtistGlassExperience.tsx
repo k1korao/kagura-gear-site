@@ -7,8 +7,9 @@ import { ArrowLeft, ArrowRight, Expand, Hand, Move3d, Plus, RotateCcw, Scan, X }
 import { artistEditions, featuredArtist, rotatePad } from "@/lib/artist-editions";
 import { navigationCopy } from "@/lib/navigation-copy";
 import { useSearchParams } from "next/navigation";
-import { useLayoutEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useLayoutEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useLocale } from "./LocaleProvider";
+import { TransitionVeil } from "./CategoryTransition";
 import { ProductActions } from "./ProductActions";
 import { productCopy } from "@/lib/product-copy";
 import styles from "./ArtistGlassExperience.module.css";
@@ -75,6 +76,9 @@ export function ArtistGlassExperience() {
   const storyTrigger = useRef<HTMLButtonElement>(null);
   const art = featuredArtist[locale];
   const artwork = useRef<HTMLDialogElement>(null);
+  const [revealing, setRevealing] = useState(false);
+  const [artStatus, setArtStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const finishReveal = useCallback(() => setRevealing(false), []);
   const number = String(active + 1).padStart(2, "0");
   const selectedTitle = featured ? art.name : `${text.empty} 0${number}`;
   const [view, setView] = useState(0);
@@ -95,6 +99,12 @@ export function ArtistGlassExperience() {
       storyTrigger.current?.focus({ preventScroll: true });
     }
   }, [showStory]);
+
+  function openArtwork() {
+    if (!artwork.current || artwork.current.open) return;
+    setRevealing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+    artwork.current.showModal();
+  }
 
   function openDetails() {
     const url = new URL(location.href);
@@ -250,7 +260,7 @@ export function ArtistGlassExperience() {
             <button type="button" className={styles.arrow} title={text.nextPad} aria-label={text.nextPad} disabled={active === artistEditions.length - 1} onClick={() => selectEdition(active + 1)}><ArrowRight aria-hidden="true" /></button>
           </div>
           {featured ? (
-            <button className={styles.expand} type="button" onClick={() => artwork.current?.showModal()}>
+            <button className={styles.expand} type="button" onClick={openArtwork}>
               <Expand size={17} aria-hidden="true" />{featuredArtist[locale].original}
             </button>
           ) : <button type="button" className={styles.expand} onClick={() => selectEdition(0)}><ArrowLeft size={16} aria-hidden="true" />Artist 001</button>}
@@ -262,13 +272,20 @@ export function ArtistGlassExperience() {
       </section>
 
       {featured && <>
-        <dialog ref={artwork} className={styles.lightbox} aria-label={featuredArtist[locale].original}
+        <dialog ref={artwork} className={styles.lightbox} aria-label={art.original} onClose={finishReveal}
           onClick={event => { if (event.target === event.currentTarget) artwork.current?.close(); }}>
-          <div>
+          <header>
             <p>ARTIST 001 / {featuredArtist[locale].credit} <b lang="zh-CN">{featuredArtist.artist}</b></p>
             <button type="button" aria-label={copy.details.close} title={copy.details.close} onClick={() => artwork.current?.close()}><X /></button>
+          </header>
+          <div className={styles.original} aria-busy={artStatus === "loading"}
+            style={artStatus === "ready" ? undefined : { backgroundImage: `url("${featuredArtist.image}")` }}>
+            <Image src={featuredArtist.original} alt={art.note}
+              width={featuredArtist.width} height={featuredArtist.height} unoptimized
+              onLoad={() => setArtStatus("ready")} onError={() => setArtStatus("fallback")}
+              style={{ opacity: artStatus === "ready" ? 1 : 0 }} />
           </div>
-          <Image src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
+          {revealing && <TransitionVeil label={art.name} ready={artStatus !== "loading"} onFinish={finishReveal} />}
         </dialog>
 
         <section className={styles.gallery} aria-label={text.title}>
@@ -297,7 +314,7 @@ export function ArtistGlassExperience() {
             <header><span>KIKORA / ARTIST 001</span><button type="button" onClick={closeDetails} aria-label={copy.details.close} title={copy.details.close}><X size={22} /></button></header>
             <article tabIndex={0}>
               <section className={styles.dark}>
-                <button type="button" className={styles.print} onClick={() => artwork.current?.showModal()} aria-label={art.original}>
+                <button type="button" className={styles.print} onClick={openArtwork} aria-label={art.original}>
                   <Image src={featuredArtist.original} alt={art.note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
                   <Expand size={20} />
                 </button>

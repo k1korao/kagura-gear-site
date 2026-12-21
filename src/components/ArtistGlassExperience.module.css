@@ -78,9 +78,10 @@
 .expand { display: flex; gap: 9px; justify-self: end; align-items: center; min-height: 44px; padding: 10px 15px; background: #111214; color: #f5f5f0; font-size: 14px; }
 .lightbox { margin: auto; max-height: 96dvh; padding: 0; width: min(95vw, 112svh, 1446px); border: 0; background: #0e0e10; color: white; }
 .lightbox::backdrop { background: #080809ed; }
-.lightbox > div { display: flex; align-items: center; justify-content: space-between; padding-left: 15px; font-size: 14px; }
+.lightbox > header { display: flex; align-items: center; justify-content: space-between; padding-left: 15px; font-size: 14px; }
 .lightbox button { width: 48px; height: 48px; display: grid; place-items: center; }
-.lightbox img { width: 100%; height: auto; display: block; }
+.original { background: center / contain no-repeat; }
+.original img { width: 100%; height: auto; display: block; aspect-ratio: 1446 / 1088; transition: opacity .18s; }
 body:has(.lightbox[open]) { overflow: hidden; }
 .chooser { display: flex; align-items: center; gap: 14px; }
 .arrow { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #222; border-radius: 50%; }

@@ -68,7 +68,9 @@ function loadRoute({ results = [], locale = "en", env = {}, endpoint = "newslett
     return loadedModule.exports;
   }
 
-  return { route: load(path.join(root, "src/app/api", endpoint, "route.ts")), requests };
+  const route = load(path.join(root, "src/app/api", endpoint, "route.ts"));
+  const letter = () => load(path.join(root, "src/app/letters/welcome/[locale]/route.ts"));
+  return { route, requests, letter };
 }
 
 function request(body, headers = {}, endpoint = "newsletter") {
@@ -145,41 +147,60 @@ test("notification uses the server clock in Asia/Shanghai, including the date ro
   }
 });
 
-test("Japanese signup receives a Japanese welcome and the team receives the correct language", async () => {
-  const { route, requests } = loadRoute();
-  assert.equal((await route.POST(request({ ...validSignup, locale: "ja" }))).status, 200);
-  assert.equal(requests[0].email.subject, "KIKORA へようこそ｜スタジオから最初のお手紙");
-  assert.match(requests[0].email.html, /lang="ja"/);
-  assert.match(requests[1].email.text, /网站语言：日语/);
-});
-
-test("Chinese signup localizes both the welcome email and team notification", async () => {
-  const { route, requests } = loadRoute();
-  assert.equal((await route.POST(request({ ...validSignup, locale: "zh" }))).status, 200);
-  assert.equal(requests[0].email.subject, "欢迎加入 KIKORA｜来自工作室的第一封信");
-  assert.match(requests[0].email.html, /lang="zh-CN"/);
-  assert.match(requests[1].email.text, /网站语言：中文/);
-});
-
-test("studio letters use public product URLs, a PNG brand mark and accessible plain text", async () => {
-  for (const locale of ["zh", "en", "ja"]) {
+for (const [locale, label] of [["en", "英语"], ["zh", "中文"], ["ja", "日语"]]) {
+  test(`${locale} signup gets an English-only letter while the team sees ${label}`, async () => {
     const { route, requests } = loadRoute();
-    await route.POST(request({ ...validSignup, locale }));
-    const { html, text } = requests[0].email;
-    assert.ok(html.includes('src="https://kikoragear.com/brand/kikora-kunai-social.png"'));
-    assert.ok(html.includes('alt="KIKORA"'));
-    assert.ok(html.includes('src="https://kikoragear.com/images/studio-letter-001.jpg"'));
-    assert.ok(html.includes(`mailto:${publicInbox}?subject=UNSUBSCRIBE`));
-    for (const content of [html, text]) {
+    assert.equal((await route.POST(request({ ...validSignup, locale }))).status, 200);
+    const [welcome, teamNotice] = requests.map(({ email }) => email);
+    assert.match(welcome.subject, /^Welcome to KIKORA/);
+    assert.match(welcome.html, /<html lang="en">/);
+    assert.ok(teamNotice.text.includes("网站语言：" + label));
+    assert.doesNotMatch(welcome.subject + welcome.html + welcome.text, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
+    for (const content of [welcome.html, welcome.text]) {
       assert.ok(!content.includes(validSignup.email));
-      assert.ok(content.includes("欢迎加入 KIKORA"));
       assert.ok(content.includes("Welcome to KIKORA"));
-      assert.ok(content.includes("电音蟑螂"));
-      for (const path of ["glass", "glass/artist?art=artist-001", "keycaps"]) {
-        assert.ok(content.includes("https://kikoragear.com/explore/" + path));
+      assert.ok(content.includes("independent artists"));
+      assert.ok(content.includes("That’s what collecting means to us."));
+      assert.ok(content.includes("https://kikoragear.com/about"));
+      assert.ok(content.includes("https://kikoragear.com/explore/glass/artist?art=artist-001"));
+      assert.doesNotMatch(content, /sampl(?:e|ing)|prototyp|in development|under development/i);
+      for (const [language, name] of [["en", "English"], ["zh", "Chinese"], ["ja", "Japanese"]]) {
+        assert.ok(content.includes("https://kikoragear.com/letters/welcome/" + language));
+        assert.ok(content.includes(name));
       }
     }
+    assert.ok(welcome.html.includes('src="https://kikoragear.com/brand/kikora-kunai-social.png"'));
+    assert.ok(welcome.html.includes('alt="KIKORA"'));
+    assert.ok(welcome.html.includes('src="https://kikoragear.com/images/studio-letter-001.jpg"'));
+    assert.ok(welcome.html.includes(`mailto:${publicInbox}?subject=UNSUBSCRIBE`));
+  });
+}
+
+test("letter links serve the selected translation without cookies or sending mail", async () => {
+  const { letter, requests } = loadRoute({ locale: "ja" });
+  const get = locale => letter().GET(new Request("https://kikoragear.com/letters/welcome/" + locale), {
+    params: Promise.resolve({ locale }),
+  });
+  for (const [locale, lang, line] of [
+    ["en", "en", "That’s what collecting means to us."],
+    ["zh", "zh-CN", "这就是我们理解的收藏。"],
+    ["ja", "ja", "集める楽しみはそこにあります。"],
+  ]) {
+    const response = await get(locale);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-language"), lang);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex");
+    const html = await response.text();
+    assert.ok(html.includes(`<html lang="${lang}">`));
+    assert.ok(html.includes(line));
+    assert.doesNotMatch(html, /打版|打样|試作|開発中|prototyp/i);
+    assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
+    for (const path of ["en", "zh", "ja"]) {
+      assert.ok(html.includes(`href="https://kikoragear.com/letters/welcome/${path}"`));
+    }
   }
+  assert.equal((await get("de")).status, 404);
+  assert.equal(requests.length, 0);
 });
 
 test("unknown locale uses the server locale", async () => {

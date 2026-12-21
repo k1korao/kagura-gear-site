@@ -148,7 +148,7 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
   }
 
   const language = { en: "英语", ja: "日语", zh: "中文" }[locale];
-  const welcome = buildWelcomeEmail(locale);
+  const welcome = buildWelcomeEmail();
   const subscribedAt = new Date();
   const subscribedAtShanghai = new Intl.DateTimeFormat("zh-CN", {
     timeZone: "Asia/Shanghai",
