@@ -148,7 +148,7 @@ test("notification uses the server clock in Asia/Shanghai, including the date ro
 test("Japanese signup receives a Japanese welcome and the team receives the correct language", async () => {
   const { route, requests } = loadRoute();
   assert.equal((await route.POST(request({ ...validSignup, locale: "ja" }))).status, 200);
-  assert.equal(requests[0].email.subject, "KIKORAへようこそ");
+  assert.equal(requests[0].email.subject, "KIKORA へようこそ｜スタジオから最初のお手紙");
   assert.match(requests[0].email.html, /lang="ja"/);
   assert.match(requests[1].email.text, /网站语言：日语/);
 });
@@ -156,9 +156,27 @@ test("Japanese signup receives a Japanese welcome and the team receives the corr
 test("Chinese signup localizes both the welcome email and team notification", async () => {
   const { route, requests } = loadRoute();
   assert.equal((await route.POST(request({ ...validSignup, locale: "zh" }))).status, 200);
-  assert.equal(requests[0].email.subject, "欢迎订阅 KIKORA");
+  assert.equal(requests[0].email.subject, "欢迎加入 KIKORA｜来自工作室的第一封信");
   assert.match(requests[0].email.html, /lang="zh-CN"/);
   assert.match(requests[1].email.text, /网站语言：中文/);
+});
+
+test("studio letters use public product URLs, a PNG brand mark and accessible plain text", async () => {
+  for (const locale of ["zh", "en", "ja"]) {
+    const { route, requests } = loadRoute();
+    await route.POST(request({ ...validSignup, locale }));
+    const { html, text } = requests[0].email;
+    assert.ok(html.includes('src="https://kikoragear.com/brand/kikora-kunai-social.png"'));
+    assert.ok(html.includes('alt="KIKORA"'));
+    assert.ok(html.includes('src="https://kikoragear.com/images/studio-letter-001.jpg"'));
+    assert.ok(html.includes(`mailto:${publicInbox}?subject=UNSUBSCRIBE`));
+    for (const content of [html, text]) {
+      assert.ok(!content.includes(validSignup.email));
+      for (const path of ["glass", "glass/artist?art=artist-001", "keycaps"]) {
+        assert.ok(content.includes("https://kikoragear.com/explore/" + path));
+      }
+    }
+  }
 });
 
 test("unknown locale uses the server locale", async () => {

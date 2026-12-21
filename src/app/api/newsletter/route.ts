@@ -1,6 +1,7 @@
 import { mailCors, mailPreflight } from "@/lib/cors";
 import { getLocale } from "@/lib/locale-server";
-import { htmlLanguages, isLocale, type Locale } from "@/lib/locale";
+import { buildWelcomeEmail } from "@/lib/welcome-email";
+import { isLocale } from "@/lib/locale";
 import { newsletterEmailCopy } from "@/lib/newsletter-copy";
 import { absoluteUrl, siteConfig, supportMailto } from "@/lib/site";
 
@@ -40,17 +41,6 @@ function escapeHtml(value: string) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-function buildCustomerText(email: string, locale: Locale) {
-  const copy = newsletterEmailCopy[locale];
-  return [copy.heading, "", copy.body, "", copy.glass, absoluteUrl("/explore/glass/artist"), copy.metal, absoluteUrl("/explore/metal"), "", copy.unsubscribe, email, siteConfig.supportEmail].join("\n");
-}
-
-function buildCustomerHtml(email: string, locale: Locale) {
-  const copy = newsletterEmailCopy[locale];
-  const links = [["glass/artist", copy.glass], ["metal", copy.metal]];
-  return `<div lang="${htmlLanguages[locale]}" style="background:#f7f7f5;color:#20242a;padding:36px;font-family:Arial,sans-serif;line-height:1.8;max-width:620px;margin:auto"><p>KIKORA</p><h1 style="font-size:30px;line-height:1.4">${escapeHtml(copy.heading)}</h1><p>${escapeHtml(copy.body)}</p>${links.map(([path, name]) => `<p><a style="color:#20242a" href="${absoluteUrl(`/explore/${path}`)}">${escapeHtml(name)} ↗</a></p>`).join("")}<hr style="border:0;border-top:1px solid #d5d8db;margin:32px 0"/><p style="font-size:12px">${escapeHtml(copy.unsubscribe)}<br/>${escapeHtml(email)}<br/>${escapeHtml(siteConfig.supportEmail)}</p></div>`;
 }
 
 async function sendEmail({
@@ -158,8 +148,7 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
   }
 
   const language = { en: "英语", ja: "日语", zh: "中文" }[locale];
-  const customerText = buildCustomerText(email, locale);
-  const customerHtml = buildCustomerHtml(email, locale);
+  const welcome = buildWelcomeEmail(locale);
   const subscribedAt = new Date();
   const subscribedAtShanghai = new Intl.DateTimeFormat("zh-CN", {
     timeZone: "Asia/Shanghai",
@@ -171,9 +160,7 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
     fromEmail,
     to: [email],
     replyTo: siteConfig.supportEmail,
-    subject: copy.subject,
-    text: customerText,
-    html: customerHtml,
+    ...welcome,
     includeUnsubscribe: true,
   });
 
