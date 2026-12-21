@@ -10,21 +10,21 @@
   --paper: #f5f5f0;
   --paper-2: #eeeee8;
   --hot: #b4f528;
-  --hot-text: #521be6;
+  --hot-text: var(--ui-accent);
   --pink: #f52882;
   --purple: #521be6;
   --mute-on-ink: #9a9aa3;
   --dim-on-ink: #6c6c75;
-  --mute-on-paper: #5d5d63;
+  --mute-on-paper: var(--ui-muted);
   --line-on-ink: #ffffff17;
-  --line-on-paper: #08090a1a;
+  --line-on-paper: var(--ui-line);
   --ease: cubic-bezier(.2, .7, .2, 1);
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ui-page);
+  color: var(--ui-text);
   overflow: clip;
   font-family: var(--studio-sans);
 }
-.root :is(a, button):focus-visible { outline: 2px solid var(--purple); outline-offset: 5px; }
+.root :is(a, button):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 5px; }
 .intro :is(a, button):focus-visible { outline-color: var(--hot); }
 .eyebrow { font: 600 11px/1.7 var(--font-display), "PingFang SC", sans-serif; letter-spacing: 0; text-transform: uppercase; color: var(--hot-text); }
 
@@ -149,7 +149,7 @@
 
 /* ---------- Pinned story ---------- */
 .story { height: 270svh; position: relative; scroll-margin-top: 76px; }
-.pinned { position: sticky; top: 76px; height: calc(100svh - 76px); min-height: 660px; display: flex; flex-direction: column; background: var(--paper-2); color: var(--ink); }
+.pinned { position: sticky; top: 76px; height: calc(100svh - 76px); min-height: 660px; display: flex; flex-direction: column; background: var(--ui-raised); color: var(--ui-text); }
 .storyTop, .storyBottom { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 5%; font: 11px/1.5 var(--font-display), monospace; letter-spacing: 0; color: var(--mute-on-paper); }
 .storyTop { border-bottom: 1px solid var(--line-on-paper); }
 .chapterNav { display: flex; gap: 16px; }
@@ -245,7 +245,7 @@
 .creatorDisclaimer { margin-top: 28px; font-size: 12px; line-height: 1.8; color: var(--mute-on-paper); }
 
 /* ---------- Discover ---------- */
-.discover { padding: 120px 6% 80px; background: var(--paper); color: var(--ink); scroll-margin-top: 95px; }
+.discover { padding: 120px 6% 80px; background: var(--ui-page); color: var(--ui-text); scroll-margin-top: 95px; }
 .discoverHeading { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
 .discoverHeading .eyebrow { color: var(--hot-text); }
 .discoverHeading h2 { font: 900 62px/.88 var(--font-cyber), var(--font-display), sans-serif; letter-spacing: 0; margin-top: 24px; }
@@ -450,3 +450,28 @@
   .featuredArtist h2 { font-size: 40px; margin: 14px 0 8px; }
   .featuredArtist div > a { margin-top: 18px; }
 }
+
+/* Daylight keeps the signature offset print without reversing the artwork. */
+:global([data-theme="light"]) .intro { background: var(--ui-page); color: var(--ui-text); }
+:global([data-theme="light"]) .intro :is(.introTop, .introBottom, .introBottom p, .heroDescription, .collageCoordinates) {
+  color: var(--ui-muted);
+  border-color: var(--ui-line);
+}
+:global([data-theme="light"]) .intro :is(.eyebrow, .introBottom a) { color: var(--ui-accent); }
+:global([data-theme="light"]) .intro :focus-visible { outline-color: var(--ui-accent); }
+:global([data-theme="light"]) .heroCopy h1 .outline { -webkit-text-stroke-color: var(--ink); }
+:global([data-theme="light"]) .heroCopy h1 .hot { color: var(--purple); text-shadow: 3px 3px 0 var(--hot); }
+:global([data-theme="light"]) .heroActions > a:last-child { border-color: var(--ui-outline); color: var(--ink); }
+:global([data-theme="light"]) .heroActions > a:last-child:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
+:global([data-theme="light"]) .heroSignature img { content: url("/brand/kikora-wordmark-light.svg"); }
+
+:global([data-theme="dark"]) .root :is(.manifesto, .creators, .artistSlip, .planStatus) { background: var(--ui-surface); }
+:global([data-theme="dark"]) .root :is(.manifestoMark, .artistSlip, .chapterNav button[aria-current=step], .storyBottom a, .categoryArrow) { color: var(--ui-text); }
+:global([data-theme="dark"]) .manifestoCopy p:first-child::first-letter { color: var(--ui-text); }
+:global([data-theme="dark"]) .root :is(.chapterNote, .visualCaption, .chapterNav button) { color: var(--ui-caption); }
+:global([data-theme="dark"]) .chapterNav button:not([aria-current=step]) i,
+:global([data-theme="dark"]) .progress { background: var(--ui-outline); }
+:global([data-theme="dark"]) .discoverHeading h2 > span { -webkit-text-stroke-color: var(--ui-text); }
+:global([data-theme="dark"]) .categoryVisual { background: var(--ui-raised); }
+:global([data-theme="dark"]) .subcategories a,
+:global([data-theme="dark"]) .development { border-color: var(--ui-outline); }

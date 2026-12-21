@@ -1,14 +1,14 @@
 .dialog {
   margin: auto;
-  color-scheme: light;
+  color-scheme:var(--ui-scheme);
   padding: 0;
   width: min(830px, calc(100% - 40px));
   max-width: none;
   max-height: calc(100dvh - 40px);
   border: none;
   border-radius: 6px;
-  color: #161619;
-  background: #fafaf9;
+  color: var(--ui-text);
+  background: var(--ui-surface);
   box-shadow: 0 32px 100px #0708154d;
   overscroll-behavior: contain;
 }
@@ -47,22 +47,22 @@ body:has(.dialog[open]) { overflow: hidden; }
   height: 44px;
   display: grid;
   place-items: center;
-  color: #26262a;
+  color: var(--ui-text);
 }
-.close:hover { color: #72576e; }
+.close:hover { color: var(--ui-accent); }
 .body { min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: 470px; padding: 42px; }
 .logo { margin-bottom: 30px; }
 .body h2 { margin: 0; font-size: 30px; line-height: 1.23; font-weight: 650; text-wrap: balance; }
-.body p { font-size: 14px; line-height: 1.65; margin: 10px 0 0; color: #595b61; }
-.body form { width: 100%; display: grid; margin-top: 24px; gap: 13px; color: #4a4b52; }
+.body p { font-size: 14px; line-height: 1.65; margin: 10px 0 0; color: var(--ui-muted); }
+.body form { width: 100%; display: grid; margin-top: 24px; gap: 13px; color: var(--ui-muted); }
 .body form label { font-size: 12px; line-height: 1.6; cursor: pointer; }
-.body form label[for] { display: block; font-weight: 600; margin-bottom: 8px; color: #292a2e; }
+.body form label[for] { display: block; font-weight: 600; margin-bottom: 8px; color: var(--ui-text); }
 .body form input[type=email] {
-  width: 100%; min-height: 50px; padding: 12px 14px; color: #141418;
-  background: white; border: 1px solid #aaadb5; font-size: 16px; border-radius: 3px;
+  width: 100%; min-height: 50px; padding: 12px 14px; color: var(--ui-text);
+  background: var(--ui-field); border: 1px solid var(--ui-outline); font-size: 16px; border-radius: 3px;
 }
-.body form input[type=email]:focus { outline: 2px solid #64577a; outline-offset: 2px; box-shadow: none; }
-.body form input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; accent-color: #232426; }
+.body form input[type=email]:focus { outline: 2px solid var(--ui-accent); outline-offset: 2px; box-shadow: none; }
+.body form input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--ui-text); }
 .body form button[type=submit], .done {
   display: flex; align-items: center; justify-content: space-between;
   min-height: 50px; padding: 12px 19px; border-radius: 3px;
@@ -99,10 +99,13 @@ body:has(.dialog[open]) { overflow: hidden; }
 @media (max-height: 500px) {
   .art, .logo { display: none; }
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .close { color: #26262a; background: transparent; }
-  .close:hover { color: #72576e; }
+  .close { color: var(--ui-text); background: transparent; }
+  .close:hover { color: var(--ui-accent); }
   .body { padding: 24px; min-height: 0; }
   .body h2 { padding-right: 32px; font-size: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }
+
+:global([data-theme="dark"]) .body form [data-status=error] p { color: #ffaba6; }
+:global([data-theme="dark"]) .logo { content: url("/brand/kikora-wordmark-dark.svg"); }

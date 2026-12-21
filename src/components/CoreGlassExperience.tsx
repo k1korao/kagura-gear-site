@@ -5,6 +5,7 @@ import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type P
 import { useLocale } from "./LocaleProvider";
 import { KaguraWordmark } from "./KaguraWordmark";
 import { ProductActions } from "./ProductActions";
+import { SpecificationList } from "./SpecificationList";
 import { navigationCopy } from "@/lib/navigation-copy";
 import { productCopy } from "@/lib/product-copy";
 import styles from "./CoreGlassExperience.module.css";
@@ -122,7 +123,11 @@ export function CoreGlassExperience() {
       <header className={styles.header}>
         <div><p className={styles.eyebrow}>{text.label}</p><h1>Core</h1></div>
         <div className={styles.statement}><h2>{text.title}</h2><p>{text.intro}</p></div>
-        <dl className={styles.specs}><div><dt>{text.dimensions}</dt><dd>490 × 420 mm</dd></div><div><dt>{text.finish}</dt><dd>{text.charcoal}</dd></div><div><dt>{text.status}</dt><dd>{text.developing}</dd></div></dl>
+        <SpecificationList className={styles.specs}>
+          <div><dt>{text.dimensions}</dt><dd>490 × 420 mm</dd></div>
+          <div><dt>{text.finish}</dt><dd>{text.charcoal}</dd></div>
+          <div><dt>{text.status}</dt><dd>{text.developing}</dd></div>
+        </SpecificationList>
         <ProductActions className={styles.release} label={text.release} edition="core" />
       </header>
 

@@ -5,8 +5,8 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #f5f6f6;
-  color: #101115;
+  background: var(--ui-page);
+  color: var(--ui-text);
   animation: appear .13s ease-out both;
 }
 .veil::before {
@@ -22,20 +22,30 @@
   display: grid;
   justify-items: center;
   gap: 18px;
-  animation: develop .5s cubic-bezier(.15,.75,.19,1) both;
+  animation: develop .22s cubic-bezier(.15,.75,.19,1) both;
 }
 .mark { width: min(216px, 48vw); height: auto; }
-.imprint span { font-size: 14px; font-weight: 600; }
+.imprint span { font-size: 14px; font-weight: 600; text-align: center; max-width: 88vw; }
 dialog .veil { animation: none; }
 .veil[data-leaving="true"] { animation: lift var(--lift-time) cubic-bezier(.68,.02,.24,1) both; }
 .veil[data-leaving="true"] .imprint { animation: dissolve .29s ease-in both; }
+.veil[data-entry] {
+  animation: lift var(--lift-time) cubic-bezier(.68,.02,.24,1) var(--run-time) forwards;
+}
+.veil[data-entry] .imprint {
+  animation: develop .22s ease-out both, dissolve .29s ease-in var(--run-time) forwards;
+}
+.veil[data-entry] .distance {
+  animation: travel var(--run-time) cubic-bezier(.25,.02,.5,1) both, finish .12s ease-out var(--run-time) forwards;
+}
 /* The runner travels with the ink edge, then takes the last step as the veil lifts. */
 .track {
+  --runner-size: min(96px, 22vw);
   position: relative;
-  width: min(242px, 63vw);
+  width: min(358px, 65vw);
   height: 3px;
-  margin-top: 33px;
-  background: #12132326;
+  margin-top: calc(var(--runner-size) * .7);
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 .distance {
   position: absolute;
@@ -45,30 +55,42 @@ dialog .veil { animation: none; }
 }
 .runner {
   position: absolute;
-  right: -21px;
+  right: 0;
   bottom: 3px;
-  width: 48px;
-  height: 36px;
+  width: var(--runner-size);
+  aspect-ratio: 6 / 5;
+  transform: translate(41%, 9.67%);
+  background: url('/images/jade-sprint.webp') 0 0 / 400% 300% no-repeat;
+  animation: gait .6s steps(1, end) infinite;
 }
-.stride { animation: stride .2s steps(1) infinite; }
-.step { animation: stride .2s steps(1) -.1s infinite; }
-.body { animation: bounce .2s steps(1) infinite; }
-.tail { animation: flutter .2s steps(1) infinite; }
+@keyframes gait {
+  0% { background-position: 0 0; }
+  8.333% { background-position: 33.333% 0; }
+  16.667% { background-position: 66.667% 0; }
+  25% { background-position: 100% 0; }
+  33.333% { background-position: 0 50%; }
+  41.667% { background-position: 33.333% 50%; }
+  50% { background-position: 66.667% 50%; }
+  58.333% { background-position: 100% 50%; }
+  66.667% { background-position: 0 100%; }
+  75% { background-position: 33.333% 100%; }
+  83.333% { background-position: 66.667% 100%; }
+  91.667% { background-position: 100% 100%; }
+}
 .veil[data-leaving="true"] .distance { animation: finish .12s ease-out both; }
 @keyframes travel { from { width: 0; } to { width: 94%; } }
 @keyframes finish { from { width: 94%; } to { width: 100%; } }
-@keyframes stride { 0% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes bounce { 0%, 50% { transform: translateY(1px); } 25%, 75% { transform: translateY(0); } }
-@keyframes flutter { 50% { transform: translateY(-1px); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes nacre { to { background-position: 100% 50%; } }
 @keyframes develop {
-  from { opacity: 0; transform: translateY(8px); clip-path: inset(0 100% 0 -10%); }
-  to { opacity: 1; transform: translateY(0); clip-path: inset(0 -10% 0 -10%); }
+  from { opacity: 0; transform: translateY(8px);  }
+  to { opacity: 1; transform: translateY(0);  }
 }
 @keyframes lift {
   from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 118%); }
-  to { clip-path: polygon(0 0, 100% 0, 100% -18%, 0 0); }
+  to { clip-path: polygon(0 0, 100% 0, 100% -18%, 0 0); visibility: hidden; }
 }
 @keyframes dissolve { to { opacity: 0; transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .veil { display: none; } }
+
+:global([data-theme="dark"]) .veil::before { opacity: .13; }

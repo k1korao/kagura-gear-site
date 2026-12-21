@@ -3,13 +3,14 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Expand, Hand, Move3d, Plus, RotateCcw, Scan, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Expand, Hand, Move3d, Plus, RotateCcw, Scan, X } from "lucide-react";
 import { artistEditions, featuredArtist, rotatePad } from "@/lib/artist-editions";
 import { navigationCopy } from "@/lib/navigation-copy";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useLayoutEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useLocale } from "./LocaleProvider";
 import { TransitionVeil } from "./CategoryTransition";
+import { SpecificationList } from "./SpecificationList";
 import { ProductActions } from "./ProductActions";
 import { productCopy } from "@/lib/product-copy";
 import styles from "./ArtistGlassExperience.module.css";
@@ -74,6 +75,9 @@ export function ArtistGlassExperience() {
   const showStory = featured && params.get("details") === "1";
   const story = useRef<HTMLDialogElement>(null);
   const storyTrigger = useRef<HTMLButtonElement>(null);
+  const specs = useRef<HTMLElement>(null);
+  const [enteringStory, setEnteringStory] = useState(false);
+  const finishStory = useCallback(() => setEnteringStory(false), []);
   const art = featuredArtist[locale];
   const artwork = useRef<HTMLDialogElement>(null);
   const [revealing, setRevealing] = useState(false);
@@ -92,9 +96,11 @@ export function ArtistGlassExperience() {
     const dialog = story.current;
     if (!dialog) return;
     if (showStory && !dialog.open) {
+      setEnteringStory(!matchMedia("(prefers-reduced-motion: reduce)").matches);
       dialog.showModal();
       dialog.querySelector("article")?.scrollTo(0, 0);
     } else if (!showStory && dialog.open) {
+      setEnteringStory(false);
       dialog.close();
       storyTrigger.current?.focus({ preventScroll: true });
     }
@@ -110,6 +116,16 @@ export function ArtistGlassExperience() {
     const url = new URL(location.href);
     url.searchParams.set("details", "1");
     window.history.pushState({ kikoraDetails: true }, "", url);
+  }
+
+  function jumpToSpecs() {
+    const section = specs.current;
+    if (!section) return;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
   }
 
   function closeDetails() {
@@ -311,7 +327,13 @@ export function ArtistGlassExperience() {
         <dialog ref={story} className={styles.detailsDialog} aria-label={text.details}
           onCancel={event => { event.preventDefault(); closeDetails(); }}>
           <div className={styles.sheet}>
-            <header><span>KIKORA / ARTIST 001</span><button type="button" onClick={closeDetails} aria-label={copy.details.close} title={copy.details.close}><X size={22} /></button></header>
+            <header>
+              <span>KIKORA / ARTIST 001</span>
+              <button className={styles.specJump} type="button" onClick={jumpToSpecs} aria-controls={`${id}-specs`}>
+                {copy.details.tabs.specs}<ArrowDown size={15} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={closeDetails} aria-label={copy.details.close} title={copy.details.close}><X size={22} /></button>
+            </header>
             <article tabIndex={0}>
               <section className={styles.dark}>
                 <button type="button" className={styles.print} onClick={openArtwork} aria-label={art.original}>
@@ -326,17 +348,18 @@ export function ArtistGlassExperience() {
                 <section><span>01 / {text.firstLabel}</span><h3>{text.firstTitle}</h3><p>{text.firstBody}</p></section>
                 <section><span>02 / {text.secondLabel}</span><h3>{text.secondTitle}</h3><p>{text.secondBody}</p></section>
               </div>
-              <section className={styles.specs}>
+              <section ref={specs} id={`${id}-specs`} className={styles.specs} tabIndex={-1} aria-label={copy.details.tabs.specs}>
                 <div><h3>{text.finish}</h3><p>{text.finishBody}</p></div>
-                <dl>
+                <SpecificationList active={showStory && !enteringStory}>
                   {[[copy.details.category, navigation.glass], [text.dimension, "490 × 420 mm"], [copy.details.thickness, copy.details.tbc],
                     [copy.details.surface, copy.details.tbc], [copy.details.status, copy.experience.unavailable], [text.release, copy.details.tbc]].map(([key, value]) =>
                     <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}
-                </dl>
+                </SpecificationList>
               </section>
             </article>
             <div className={styles.dock}><strong>{art.name}</strong><ProductActions className={styles.release} label={text.updates} edition="artist" /></div>
           </div>
+          {enteringStory && <TransitionVeil label={text.details} ready onFinish={finishStory} />}
         </dialog>
       </>}
       <section className={styles.invitation}><span className={styles.eyebrow}>KIKORA / {locale === "zh" ? "开放工作室" : "OPEN STUDIO"}</span><div><h2>{text.invitation}</h2><p>{text.invitationText}</p><Link href="/contact">{text.contact}<span aria-hidden="true">↗</span></Link></div></section>

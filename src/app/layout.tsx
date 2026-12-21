@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/noto-sans-sc";
 import "./globals.css";
+import "./theme.css";
 import { ReleaseSignupProvider } from "@/components/ReleaseSignup";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SiteEffects } from "@/components/SiteEffects";
+import { CategoryTransition } from "@/components/CategoryTransition";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { getLocale } from "@/lib/locale-server";
+import { themeCookie } from "@/lib/theme";
 import { htmlLanguages } from "@/lib/locale";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { searchAppearanceCopy } from "@/lib/search-appearance";
@@ -74,15 +78,18 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const theme = (await cookies()).get(themeCookie)?.value === "dark" ? "dark" : "light";
   return (
-    <html lang={htmlLanguages[locale]} translate="no">
+    <html lang={htmlLanguages[locale]} translate="no" data-theme={theme}>
       <body>
         <LocaleProvider locale={locale}>
           <ReleaseSignupProvider>
-            <SiteEffects />
-            <Navbar />
-            {children}
-            <Footer />
+            <CategoryTransition>
+              <SiteEffects />
+              <Navbar initialTheme={theme} />
+              {children}
+              <Footer />
+            </CategoryTransition>
           </ReleaseSignupProvider>
         </LocaleProvider>
       </body>

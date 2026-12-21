@@ -3,6 +3,6 @@
 .compact { margin-top: 6px; font-size: 13px; color: #e4e6de; }
 .contact strong, .compact strong { user-select: all; font-variant-numeric: tabular-nums; }
 .contact button, .compact button { display: grid; place-items: center; width: 40px; height: 42px; background: transparent; color: inherit; cursor: pointer; }
-.contact button:hover, .contact button:focus-visible { color: #521be6; }
+.contact button:hover, .contact button:focus-visible { color: var(--ui-accent); }
 .compact button:hover, .compact button:focus-visible { color: #b4f528; }
 .feedback { position: absolute; top: 100%; left: 0; font-size: 12px; line-height: 1.4; }

@@ -95,3 +95,12 @@
   .card, .slab, .choices button, .controls > button { transition: none; }
   .slab { transform: none; }
 }
+
+:global([data-theme="dark"]) .gallery {
+  --ink: var(--ui-text);
+  --mute: var(--ui-muted);
+  --hot-text: var(--ui-accent);
+  background: var(--ui-surface);
+}
+:global([data-theme="dark"]) .controls button { border-color: var(--ui-outline); }
+:global([data-theme="dark"]) .controls > button:hover { color: var(--brand-ink); }

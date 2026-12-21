@@ -1,0 +1,45 @@
+/* Keep product artwork and the physical finishes independent of UI color. */
+html[data-theme] {
+  --ui-page: #f6f7f7;
+  --ui-surface: #fff;
+  --ui-raised: #eff0f2;
+  --ui-field: #fafbf9;
+  --ui-line: #d9dbde;
+  --ui-outline: #b6b9c0;
+  --ui-text: #151619;
+  --ui-muted: #545860;
+  --ui-caption: #636773;
+  --ui-accent: #5427bd;
+  --ui-tint: #edeaf8;
+  --ui-scheme: light;
+  color-scheme: var(--ui-scheme);
+}
+
+html[data-theme="dark"] {
+  --ui-page: #101113;
+  --ui-surface: #191a1d;
+  --ui-raised: #24252a;
+  --ui-field: #121316;
+  --ui-line: #35373d;
+  --ui-outline: #535660;
+  --ui-text: #f5f5f7;
+  --ui-muted: #c5c6cd;
+  --ui-caption: #a4a6b3;
+  --ui-accent: #c4bbfa;
+  --ui-tint: #302d3d;
+  --ui-scheme: dark;
+}
+
+html[data-theme] body {
+  background: var(--ui-page);
+  color: var(--ui-text);
+}
+
+html[data-theme="dark"] :is(.kagura-collection-page, .kagura-newsletter) {
+  color-scheme: dark;
+  color: var(--ui-text);
+  background-color: var(--ui-page);
+  border-color: var(--ui-line);
+}
+html[data-theme="dark"] .kagura-newsletter > div > p:last-child { color: var(--ui-muted); }
+html[data-theme="dark"] .kagura-newsletter .kagura-label { color: var(--ui-accent); }

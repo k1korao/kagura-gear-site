@@ -231,6 +231,7 @@
 .kagura-newsletter > div > p:last-child { max-width: 380px; margin-top: 22px; font-size: 15px; line-height: 1.8; color: #5d5d63; }
 .kagura-newsletter .kagura-label { color: var(--brand-purple); }
 .kagura-release-button {
+  color: #151619;
   display: inline-flex; align-items: center; justify-content: space-between;
   width: min(100%, 340px); justify-self: center; padding: 18px 24px;
   background: var(--release-pearl) 45% 50% / 180% 100%; border: 1px solid #38364540;

@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight, BookOpen, ChevronDown, CircleHelp, House, Mail, Menu, Minus, Moon, Plus, Sun, X } from "lucide-react";
+import { featuredArtist } from "@/lib/artist-editions";
+import { themeCookie, type Theme } from "@/lib/theme";
 import { ReleaseSignup } from "./ReleaseSignup";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,9 +19,15 @@ import styles from "./Navbar.module.css";
 
 type Category = "glass" | "keycaps";
 
-export function Navbar() {
+export function Navbar({ initialTheme }: { initialTheme: Theme }) {
   const pathname = usePathname();
-  const copy = navigationCopy[useLocale()];
+  const locale = useLocale();
+  const copy = navigationCopy[locale];
+  const [theme, setTheme] = useState(initialTheme);
+  const themeLabel = theme === "dark" ? copy.lightMode : copy.darkMode;
+  const ThemeIcon = theme === "dark" ? Sun : Moon;
+  const [collapsed, setCollapsed] = useState<Record<Category, boolean>>({ glass: false, keycaps: false });
+
   const premium = pathname === "/" || pathname.startsWith("/shrine") || pathname.startsWith("/explore");
   const [menuOpen, setMenuOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState<Category | null>(null);
@@ -43,15 +53,40 @@ export function Navbar() {
     return () => document.removeEventListener("pointerdown", dismissOutside);
   }, [menuOpen, openCategory]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss() { setMenuOpen(false); }
+    window.addEventListener("popstate", dismiss);
+    return () => window.removeEventListener("popstate", dismiss);
+  }, [menuOpen]);
+
   function closeCategory() { clickOpenedCategory.current = null; setOpenCategory(null); }
   function closeMenus() { setMenuOpen(false); closeCategory(); }
 
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    document.cookie = `${themeCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+    setTheme(next);
+  }
+
+  const themeButton = (
+    <button type="button" className={styles.themeToggle} onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
+      <ThemeIcon size={21} strokeWidth={1.65} aria-hidden="true" key={theme} />
+    </button>
+  );
+
   return (
-    <header ref={headerRef} className={styles.header} data-explore={pathname.startsWith("/explore/") && pathname !== "/explore/glass/artist"} onKeyDown={(event) => {
+    <header ref={headerRef} className={styles.header} data-open={menuOpen}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) closeMenus();
+      }}
+      data-explore={pathname.startsWith("/explore/") && pathname !== "/explore/glass/artist"} onKeyDown={(event) => {
       if (event.key !== "Escape") return;
       if (menuOpen) { event.preventDefault(); closeMenus(); menuTrigger.current?.focus(); }
       else if (openCategory) { event.preventDefault(); closeCategory(); categoryTriggers.current[openCategory]?.focus(); }
     }}>
+      {menuOpen && <div className={styles.scrim} aria-hidden="true" onClick={() => { closeMenus(); menuTrigger.current?.focus({ preventScroll: true }); }} />}
       <div className={styles.bar}>
         <Link href="/" className={styles.brand} aria-label={copy.home} onClick={closeMenus}><KaguraIdentity compact /></Link>
         <nav className={styles.desktopNav} aria-label={copy.primary}>
@@ -78,7 +113,7 @@ export function Navbar() {
                   setMenuOpen(false);
                   if (clickOpenedCategory.current === category.id) closeCategory();
                   else { clickOpenedCategory.current = category.id; setOpenCategory(category.id); }
-                }}><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="m2 4 4 4 4-4" /></svg></button>
+                }}><ChevronDown size={14} aria-hidden="true" /></button>
               </div>
               {expanded ? <div id={`${category.id}-navigation`} className={styles.glassDropdown}><span className={styles.dropdownLabel}>{category.directions}</span>{category.collections.map(collection => <Link key={collection.id} href={`/explore/${category.id}/${collection.id}`} aria-current={pathname === `/explore/${category.id}/${collection.id}` ? "page" : undefined} onClick={closeMenus}><span>{collection.label}<small>{collection.note}</small></span><span aria-hidden="true">↗</span></Link>)}</div> : null}
             </div>;
@@ -87,22 +122,61 @@ export function Navbar() {
         <div className={styles.tools}>
           {premium ? <CollectionSound /> : null}
           <LanguageSwitcher />
-          <button ref={menuTrigger} type="button" className={`${styles.menuToggle} ${menuOpen ? styles.menuActive : ""}`} aria-expanded={menuOpen} aria-controls="site-navigation-menu" aria-label={menuOpen ? copy.closeMenu : copy.openMenu} onClick={() => { setMenuOpen(value => !value); closeCategory(); }}><span>{menuOpen ? copy.close : copy.menu}</span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">{menuOpen ? <path d="m4 4 12 12M4 16 16 4" /> : <path d="M2 6h16M2 13h16" />}</svg></button>
+          {themeButton}
+          <button ref={menuTrigger} type="button" className={`${styles.menuToggle} ${menuOpen ? styles.menuActive : ""}`} aria-expanded={menuOpen} aria-controls="site-navigation-menu" aria-label={menuOpen ? copy.closeMenu : copy.openMenu} onClick={() => { setMenuOpen(value => !value); closeCategory(); }}><span>{menuOpen ? copy.close : copy.menu}</span>{menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</button>
         </div>
       </div>
-      {menuOpen ? <nav id="site-navigation-menu" className={styles.menuPanel} aria-label={copy.expanded}>
-        <div className={styles.menuProducts}>
-          <span className={styles.menuLabel}>{copy.exploreObjects}</span>
-          {categories.map(category => {
-            const expanded = openCategory === category.id;
-            return <div key={category.id}>
-              <div className={styles.mobileGlassRow}><Link href={`/explore/${category.id}`} onClick={closeMenus}>{category.label}</Link><button type="button" aria-label={expanded ? category.hide : category.show} aria-expanded={expanded} aria-controls={`menu-${category.id}-collections`} onClick={() => setOpenCategory(value => value === category.id ? null : category.id)}>{expanded ? "−" : "+"}</button></div>
-              {expanded ? <div id={`menu-${category.id}-collections`} className={styles.menuSubnav}>{category.collections.map(collection => <Link key={collection.id} href={`/explore/${category.id}/${collection.id}`} aria-current={pathname === `/explore/${category.id}/${collection.id}` ? "page" : undefined} onClick={closeMenus}>{collection.label}<span aria-hidden="true">↗</span></Link>)}</div> : null}
-            </div>;
-          })}
-        </div>
-        <div className={styles.menuMore}><span className={styles.menuLabel}>KIKORA</span><Link href="/" onClick={closeMenus}>{copy.story}</Link><Link href="/about" onClick={closeMenus}>{copy.about}</Link><Link href="/contact" onClick={closeMenus}>{copy.contact}</Link><Link href="/faq" onClick={closeMenus}>{copy.faq}</Link><ReleaseSignup label={copy.updates} onOpen={() => { closeMenus(); menuTrigger.current?.focus({ preventScroll: true }); }} /><a className={styles.discordLink} href={siteConfig.discordInviteUrl} target="_blank" rel="noopener noreferrer" aria-label={copy.discordLabel} onClick={closeMenus}><DiscordIcon /><span>{copy.discord}</span><span aria-hidden="true">↗</span></a></div>
-      </nav> : null}
+      {menuOpen && (
+        <nav id="site-navigation-menu" className={styles.menuPanel} aria-label={copy.expanded}>
+          <div className={styles.menuBody}>
+            <Link className={styles.spotlight} href="/explore/glass/artist?art=artist-001" onClick={closeMenus}>
+              <Image src={featuredArtist.original} alt="" fill sizes="406px" />
+              <strong>{featuredArtist[locale].name}</strong>
+              <span>{featuredArtist[locale].credit} <b lang="zh-CN">{featuredArtist.artist}</b></span>
+              <ArrowUpRight aria-hidden="true" size={22} />
+            </Link>
+            <div className={styles.menuProducts}>
+              {categories.map((category, index) => {
+                const expanded = !collapsed[category.id];
+                const path = `/explore/${category.id}`;
+                const Toggle = expanded ? Minus : Plus;
+                return (
+                  <div key={category.id} className={styles.group}>
+                    <div className={styles.categoryRow}>
+                      <Link href={path} aria-current={pathname === path ? "page" : undefined} onClick={closeMenus}>
+                        <span aria-hidden="true">0{index + 1}</span>{category.label}
+                      </Link>
+                      <button type="button" aria-label={expanded ? category.hide : category.show} aria-expanded={expanded}
+                        aria-controls={`menu-${category.id}-collections`}
+                        onClick={() => setCollapsed(prev => ({ ...prev, [category.id]: !prev[category.id] }))}>
+                        <Toggle size={17} aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div id={`menu-${category.id}-collections`} className={styles.menuSubnav} hidden={!expanded}>
+                      {category.collections.map(collection => {
+                        const href = `${path}/${collection.id}`;
+                        return <Link key={collection.id} href={href} aria-current={pathname === href ? "page" : undefined}
+                          onClick={closeMenus}>{collection.label}<ArrowUpRight size={16} aria-hidden="true" /></Link>;
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+              <ReleaseSignup label={copy.updatesAction} className={styles.subscribe}
+                onOpen={() => { closeMenus(); menuTrigger.current?.focus({ preventScroll: true }); }} />
+            </div>
+          </div>
+          <div className={styles.dock}>
+            <Link href="/" aria-label={copy.home} title={copy.home} onClick={closeMenus}><House aria-hidden="true" /></Link>
+            {themeButton}
+            <Link href="/about" aria-label={copy.about} title={copy.about} onClick={closeMenus}><BookOpen aria-hidden="true" /></Link>
+            <Link href="/faq" aria-label={copy.faq} title={copy.faq} onClick={closeMenus}><CircleHelp aria-hidden="true" /></Link>
+            <a href={siteConfig.discordInviteUrl} target="_blank" rel="noopener noreferrer" title={copy.discord}
+              aria-label={copy.discordLabel} onClick={closeMenus}><DiscordIcon /></a>
+            <Link href="/contact" aria-label={copy.contact} title={copy.contact} onClick={closeMenus}><Mail aria-hidden="true" /></Link>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

@@ -1,5 +1,6 @@
 export const navigationCopy = {
   en: {
+    lightMode: "Switch to light mode", darkMode: "Switch to dark mode",
     discord: "Join Discord", discordLabel: "Join the KikoraGear Discord community (opens in a new tab)",
     home: "KIKORA home", primary: "Primary navigation", expanded: "Full navigation", glass: "Glass mousepads", keycaps: "Keycaps",
     keycapsCollections: "Keycap collections", keycapsDirections: "KEYCAPS / TWO DIRECTIONS",
@@ -21,6 +22,7 @@ export const navigationCopy = {
     copyright: "All rights reserved.", privacy: "Privacy policy", terms: "Terms of service", principles: "ART / IDENTITY / COLLECTION", supportSubject: "KIKORA support request",
   },
   zh: {
+    lightMode: "切换至日间模式", darkMode: "切换至夜间模式",
     home: "KIKORA 首页", primary: "主导航", expanded: "全部导航", glass: "玻璃鼠标垫", keycaps: "键帽",
     discord: "加入 Discord", discordLabel: "加入 KikoraGear 的 Discord 社群（在新标签页打开）",
     keycapsCollections: "键帽系列", keycapsDirections: "键帽 / 两种创作方向",
@@ -42,6 +44,7 @@ export const navigationCopy = {
     copyright: "保留所有权利。", privacy: "隐私政策", terms: "服务条款", principles: "艺术 / 自我表达 / 收藏", supportSubject: "品牌与售后咨询 / KIKORA",
   },
   ja: {
+    lightMode: "ライトモードに切り替え", darkMode: "ダークモードに切り替え",
     discord: "Discord に参加", discordLabel: "KikoraGear の Discord コミュニティに参加（新しいタブで開きます）",
     home: "KIKORA ホーム", primary: "メインナビゲーション", expanded: "すべてのメニュー", glass: "ガラスマウスパッド", keycaps: "キーキャップ",
     keycapsCollections: "キーキャップのシリーズ", keycapsDirections: "キーキャップから広がる、2つの表現",
