@@ -31,13 +31,12 @@ The logo keyboard is a local visual interaction. It does not submit text or cont
 
 ## Contact and email updates
 
-The public inbox is `support@kikoragear.com`. Contact links and the form's email-app fallback use this address.
+The public inbox is `official@kikoragear.com`. Set it in `src/lib/site.ts` for the contact form recipient, public links, policies, structured data, email-app fallbacks and newsletter replies and unsubscribe requests. Legacy `NEXT_PUBLIC_SUPPORT_EMAIL` and `CONTACT_TO_EMAIL` overrides are ignored.
 
 `POST /api/contact` sends enquiries through Resend. `POST /api/newsletter` sends a welcome email and a separate internal notification. Configure these server-side variables in Vercel, using a sender domain verified in Resend:
 
 - `RESEND_API_KEY`
 - `CONTACT_FROM_EMAIL`
-- `CONTACT_TO_EMAIL` (defaults to the public support inbox)
 - `NEWSLETTER_FROM_EMAIL` (falls back to `CONTACT_FROM_EMAIL`)
 
 Never commit credentials. `.env.example` contains public defaults and empty placeholders for server credentials and sender addresses. Missing email configuration returns a clear unavailable response and an email-app fallback. Do not test the live forms with invented addresses.
@@ -50,7 +49,7 @@ Mail APIs allow the current `kikoragear.com` and `www.kikoragear.com` origins, p
 
 Import the GitHub repository into Vercel and use the default Next.js build configuration (`npm run build`). The production source of truth is the commit shown by the Vercel production deployment; a local working branch is not necessarily deployed.
 
-`NEXT_PUBLIC_SITE_URL` defaults to `https://kikoragear.com`. It sets canonical links, social metadata, robots and sitemap URLs. `NEXT_PUBLIC_SUPPORT_EMAIL` defaults to `support@kikoragear.com`.
+`NEXT_PUBLIC_SITE_URL` defaults to `https://kikoragear.com`. It sets canonical links, social metadata, robots and sitemap URLs.
 
 Add the root and `www` hostnames in Vercel Settings > Domains. Copy the exact DNS records shown there into the domain's active DNS provider. Website hosting, domain registration/DNS and mailbox delivery are separate services. Preserve existing mail-related MX, SPF, DKIM and DMARC records when changing website DNS. No commerce platform is required to run this showcase.
 

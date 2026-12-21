@@ -92,21 +92,33 @@
 
 .stage[data-inspecting=true] { touch-action: pinch-zoom; cursor: move; }
 .stage[data-dial=true][data-dragging=true] { cursor: grabbing; }
-.stage[data-dial=true] .canvas { filter: drop-shadow(0 13px 10px #0009); }
+.stage[data-dial=true] {
+  --shadow: 0 12px 11px #27253736;
+  --contact: 0 3px 2px #242f4026;
+}
+.stage[data-dial=true][data-inspecting=true] {
+  --shadow: 0 19px 17px #2828393d;
+  --contact: 0 5px 4px #242f401a;
+}
+.stage[data-dial=true] .canvas {
+  filter: drop-shadow(var(--contact)) drop-shadow(var(--shadow));
+  transition: opacity 190ms ease, filter .36s ease-out;
+}
 .stage[data-dial=true] .fallback { display: grid; place-items: center; }
 .fallbackPlate {
   width: min(74cqw, 80cqh);
   aspect-ratio: 49 / 42;
   background-size: cover;
   border-radius: 3%;
-  box-shadow: 0 3px 0 #809297, 0 6px 0 #0b0b0b, 0 18px 24px #0009;
+  box-shadow: 0 3px 0 #809297, 0 5px 0 #343439, var(--contact), var(--shadow);
   transform: rotateZ(calc(-1 * var(--roll))) rotateX(calc(-1 * (var(--pitch) + var(--lean-x, 0deg)))) rotateY(calc(var(--turn) + var(--lean-y, 0deg) + var(--peek, 0deg)));
-  transition: transform .18s ease-out;
+  transition: transform .18s ease-out, box-shadow .36s ease-out;
   animation: engage .52s cubic-bezier(.2, .8, .25, 1.12);
 }
 .stage[data-dragging=true] .fallbackPlate { transition: none; }
 @keyframes engage { from { transform: rotateZ(-18deg) rotateY(85deg) scale(.85); } }
 @media (prefers-reduced-motion: reduce) {
+  .stage[data-dial=true] .canvas { transition: none; }
   .fallbackPlate { animation: none; transition: none; }
   .stage .fallbackPlate { --lean-x: 0deg !important; --lean-y: 0deg !important; --peek: 0deg !important; }
 }

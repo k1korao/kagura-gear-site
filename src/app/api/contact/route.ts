@@ -92,7 +92,6 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const toEmail = process.env.CONTACT_TO_EMAIL || siteConfig.supportEmail;
   const fromEmail = process.env.CONTACT_FROM_EMAIL;
 
   if (!apiKey || !fromEmail) {
@@ -131,7 +130,7 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
     },
     body: JSON.stringify({
       from: fromEmail,
-      to: [toEmail],
+      to: [siteConfig.supportEmail],
       reply_to: email,
       subject,
       text,

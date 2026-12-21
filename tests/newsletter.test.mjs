@@ -10,11 +10,12 @@ import ts from "typescript";
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const team = ["jeremy@kikoragear.com", "official@kikoragear.com", "yimin@kikoragear.com"];
+const publicInbox = "official@kikoragear.com";
 const fixedInstant = "2026-10-08T18:30:45.000Z";
 
 // Load the real route and its local dependencies, with an isolated environment,
 // fixed clock, and mocked fetch. No request can reach an email provider.
-function loadRoute({ results = [], locale = "en", env = {} } = {}) {
+function loadRoute({ results = [], locale = "en", env = {}, endpoint = "newsletter" } = {}) {
   const requests = [];
   const cache = new Map();
   class FixedDate extends Date {
@@ -35,7 +36,9 @@ function loadRoute({ results = [], locale = "en", env = {} } = {}) {
       RESEND_API_KEY: "test-key-not-a-credential",
       NEWSLETTER_FROM_EMAIL: "KIKORA <updates@kikoragear.com>",
       NEXT_PUBLIC_SITE_URL: "https://kikoragear.com",
-      NEXT_PUBLIC_SUPPORT_EMAIL: "support@kikoragear.com",
+      NEXT_PUBLIC_SUPPORT_EMAIL: "obsolete@example.com",
+      CONTACT_TO_EMAIL: "legacy@example.com",
+      CONTACT_FROM_EMAIL: "KIKORA <forms@example.com>",
       ...env,
     } },
     fetch: async (url, options) => {
@@ -65,11 +68,11 @@ function loadRoute({ results = [], locale = "en", env = {} } = {}) {
     return loadedModule.exports;
   }
 
-  return { route: load(path.join(root, "src/app/api/newsletter/route.ts")), requests };
+  return { route: load(path.join(root, "src/app/api", endpoint, "route.ts")), requests };
 }
 
-function request(body, headers = {}) {
-  return new Request("https://kikoragear.com/api/newsletter", {
+function request(body, headers = {}, endpoint = "newsletter") {
+  return new Request(`https://kikoragear.com/api/${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: "https://kikoragear.com", ...headers },
     body: JSON.stringify(body),
@@ -77,6 +80,29 @@ function request(body, headers = {}) {
 }
 
 const validSignup = { email: "reader@example.com", consent: true, locale: "en" };
+const enquiry = { name: "Reader", email: "reader@example.com", message: "Glass sizing" };
+
+test("contact form delivers to the public inbox and replies go to the visitor", async () => {
+  const { route, requests } = loadRoute({ endpoint: "contact" });
+  const response = await route.POST(request({ ...enquiry, to: "injected@example.com" }, {}, "contact"));
+  assert.equal(response.status, 200);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[0].email.to, [publicInbox]);
+  assert.equal(requests[0].email.reply_to, enquiry.email);
+  assert.ok((await response.json()).message.includes(publicInbox));
+});
+
+test("unavailable email provider uses the same public inbox for both mailto fallbacks", async () => {
+  for (const [endpoint, body] of [["contact", enquiry], ["newsletter", validSignup]]) {
+    const { route, requests } = loadRoute({ endpoint, env: { RESEND_API_KEY: "" } });
+    const response = await route.POST(request(body, {}, endpoint));
+    assert.equal(response.status, 503);
+    assert.equal(requests.length, 0);
+    const fallback = new URL((await response.json()).mailtoHref);
+    assert.equal(fallback.protocol, "mailto:");
+    assert.equal(fallback.pathname, publicInbox);
+  }
+});
 
 test("welcome email goes only to the subscriber; internal notification goes to exactly the three team members", async () => {
   const { route, requests } = loadRoute();
@@ -87,8 +113,13 @@ test("welcome email goes only to the subscriber; internal notification goes to e
   assert.deepEqual(welcome.to, ["reader@example.com"]);
   assert.equal(welcome.cc, undefined);
   assert.equal(welcome.bcc, undefined);
-  for (const recipient of team) assert.equal(JSON.stringify(welcome).includes(recipient), false);
-  assert.match(welcome.headers["List-Unsubscribe"], /^<mailto:support@kikoragear\.com\?/);
+  for (const recipient of team.filter(address => address !== publicInbox)) {
+    assert.equal(JSON.stringify(welcome).includes(recipient), false);
+  }
+  assert.equal(welcome.reply_to, publicInbox);
+  assert.ok(welcome.text.includes(publicInbox));
+  assert.ok(welcome.html.includes(publicInbox));
+  assert.equal(welcome.headers["List-Unsubscribe"], `<mailto:${publicInbox}?subject=UNSUBSCRIBE>`);
   assert.deepEqual(notification.to, team);
   assert.equal(notification.reply_to, "reader@example.com");
   assert.equal(notification.headers, undefined);
