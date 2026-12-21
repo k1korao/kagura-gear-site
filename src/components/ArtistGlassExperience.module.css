@@ -10,7 +10,7 @@
 .modes { display: flex; margin-left: auto; border: 1px solid #bdbebc; }
 .modes button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 16px; min-height: 42px; font-weight: 600; font-size: 13px; }
 .modes button:disabled { opacity: .36; cursor: default; }
-.modes button:hover:not(:disabled) { background: #e5e4dd; }
+.modes button[aria-pressed=false]:enabled:hover { background: #e5e4dd; }
 .modes button[aria-pressed=true] { background: #111214; color: #b4f528; }
 .rail { margin-inline: -5.556%; height: clamp(330px, 56svh, 760px); position: relative; isolation: isolate; }
 .rail:focus-visible { outline-offset: -4px; }
