@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/LocaleProvider";
-import { KeycapsPreview } from "@/components/KeycapsCollectionExperience";
+import { KeycapsPreview } from "@/components/KeycapsPreview";
 import { keycapsCollectionCopy, keycapsCollectionIds } from "@/lib/keycaps-collection-copy";
 import styles from "./KeycapsCollectionsHub.module.css";
 

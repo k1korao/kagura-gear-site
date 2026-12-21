@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { CategoryTransition } from "./CategoryTransition";
 import { usePathname } from "next/navigation";
 
 export function SiteEffects() {
@@ -90,6 +91,7 @@ export function SiteEffects() {
 
   return (
     <>
+      <CategoryTransition />
       <div className="scroll-progress" aria-hidden="true" />
     </>
   );

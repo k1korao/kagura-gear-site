@@ -1,10 +1,12 @@
 # KIKORA design and font sources
 
-The homepage is a brand story. Product explorers live at /explore/glass/artist and /explore/keycaps. Artist is the sole glass series. Concept imagery does not establish final manufacturing specifications or announced collaborations.
+The homepage leads with Artist 001, followed by the interactive brand story. Product explorers live at /explore/glass and /explore/keycaps. Glass includes Core and Artist. Core has three form-study views: overview, surface and edge. Concept imagery does not establish final manufacturing specifications or announced collaborations.
 
 ## Typography
 
-Display type: Oxanium, unmodified variable font from the official Google Fonts repository. Copyright 2019 The Oxanium Project Authors. Licensed under the SIL Open Font License 1.1. The font is self-hosted at public/fonts/Oxanium-Variable.ttf and its complete copyright notice and license are retained at public/fonts/Oxanium-OFL.txt. The license permits use and embedding subject to its conditions; the font is not copyright-free. Do not sell the font on its own or remove its accompanying license.
+Manrope Variable sets the Latin text and product titles. Chinese uses PingFang SC when available, then Noto Sans SC Variable, served in Unicode ranges. Both web fonts are bundled locally via Fontsource (@fontsource-variable/manrope and @fontsource-variable/noto-sans-sc) with their OFL licenses. The supplied vector wordmark is not typeset.
+
+Technical labels and numbers: Oxanium, unmodified variable font from the official Google Fonts repository. Copyright 2019 The Oxanium Project Authors. Licensed under the SIL Open Font License 1.1. The font is self-hosted at public/fonts/Oxanium-Variable.ttf and its complete copyright notice and license are retained at public/fonts/Oxanium-OFL.txt. The license permits use and embedding subject to its conditions; the font is not copyright-free. Do not sell the font on its own or remove its accompanying license.
 
 Source: https://github.com/google/fonts/tree/main/ofl/oxanium
 License: https://github.com/google/fonts/blob/main/ofl/oxanium/OFL.txt

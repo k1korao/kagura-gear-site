@@ -1,5 +1,6 @@
 import { ArtistGlassExperience } from "@/components/ArtistGlassExperience";
-import { artistEditions, defaultArtistIndex, featuredArtist } from "@/lib/artist-editions";
+import { connection } from "next/server";
+import { featuredArtist } from "@/lib/artist-editions";
 import { productCopy } from "@/lib/product-copy";
 import { pageMetadata } from "@/lib/metadata";
 import { getLocale } from "@/lib/locale-server";
@@ -18,13 +19,7 @@ export async function generateMetadata() {
   });
 }
 
-type PageProps = {
-  searchParams: Promise<{ art?: string | string[]; view?: string | string[] }>;
-};
-
-export default async function ArtistPage({ searchParams }: PageProps) {
-  const { art, view } = await searchParams;
-  const selected = artistEditions.findIndex(edition => edition.id === art);
-  const index = selected < 0 ? defaultArtistIndex : selected;
-  return <ArtistGlassExperience initialEdition={index} startInspect={view === "inspect" && "image" in artistEditions[index]} />;
+export default async function ArtistPage() {
+  await connection();
+  return <ArtistGlassExperience />;
 }

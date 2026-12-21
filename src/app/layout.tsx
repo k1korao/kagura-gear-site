@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/noto-sans-sc";
 import "./globals.css";
+import { ReleaseSignupProvider } from "@/components/ReleaseSignup";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SiteEffects } from "@/components/SiteEffects";
@@ -75,10 +78,12 @@ export default async function RootLayout({
     <html lang={htmlLanguages[locale]} translate="no">
       <body>
         <LocaleProvider locale={locale}>
-        <SiteEffects />
-        <Navbar />
-        {children}
-        <Footer />
+          <ReleaseSignupProvider>
+            <SiteEffects />
+            <Navbar />
+            {children}
+            <Footer />
+          </ReleaseSignupProvider>
         </LocaleProvider>
       </body>
     </html>

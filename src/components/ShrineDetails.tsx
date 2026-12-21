@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ReleaseSignup } from "./ReleaseSignup";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import styles from "./ShrineDetails.module.css";
 import { useLocale } from "@/components/LocaleProvider";
@@ -178,7 +178,7 @@ export function ShrineDetails({ open, onClose }: ShrineDetailsProps) {
             >
               <details open><summary>{concept.question}</summary><p>{concept.answer}</p></details>
               <details><summary>{text.confirmedQuestion}</summary><p>{text.otherAnswer}</p></details>
-              <details><summary>{text.releaseQuestion}</summary><p>{text.releaseMetal}{text.releaseBefore}<Link href="/#newsletter" onClick={onClose}>{text.newsletter}</Link>{text.releaseAfter}</p></details>
+              <details><summary>{text.releaseQuestion}</summary><p>{text.releaseMetal}{text.releaseBefore}<ReleaseSignup label={text.newsletter} edition="artisan" inline />{text.releaseAfter}</p></details>
             </section>
           </div>
 
@@ -188,7 +188,7 @@ export function ShrineDetails({ open, onClose }: ShrineDetailsProps) {
             <p className={styles.asideDescription}>{concept.description}</p>
             <div className={styles.status}><span aria-hidden="true" />{copy.experience.developing}</div>
             <p className={styles.releaseNote}>{text.releaseNote}</p>
-            <Link href="/#newsletter" onClick={onClose} className={styles.primaryLink}>{copy.experience.release}<span aria-hidden="true">↗</span></Link>
+            <ReleaseSignup className={styles.primaryLink} label={copy.experience.release} edition="artisan" />
             <div className={styles.asideFooter}><span>KIKORA</span><span>{text.footer1}<br />{text.footer2}</span></div>
           </aside>
         </div>

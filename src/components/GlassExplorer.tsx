@@ -91,6 +91,8 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    const device = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+    if (device.connection?.saveData || (device.deviceMemory ?? 8) <= 2) return;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
@@ -108,6 +110,12 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
     let rendered = false;
     let loadedPrints = 0;
     let revealed = false;
+    const deadline = window.setTimeout(() => {
+      if (revealed) return;
+      failed = true;
+      cancelAnimationFrame(raf);
+      setReady(false);
+    }, 6500);
     const geometries = new Set<THREE.BufferGeometry>();
     const materials = new Set<THREE.Material>();
     const textures = new Set<THREE.Texture>();
@@ -118,7 +126,7 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
     const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 150);
     const rail = new THREE.Group();
     scene.add(rail);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, navigator.hardwareConcurrency <= 4 ? 1.25 : 1.8));
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -260,7 +268,7 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
         image.decoding = "async";
         pendingImages.push(image);
         image.onload = () => {
-          if (disposed) return;
+          if (disposed || failed) return;
           const nextMap = texture(new THREE.CanvasTexture(printCanvas(edition, image)));
           loadedPrints += 1;
           const previous = surfaceMaterials[index].map;
@@ -330,7 +338,7 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
         catch { failed = true; setReady(false); return; }
         dirty = false;
         rendered = true;
-        if (!revealed && loadedPrints === editions.length) { revealed = true; setReady(true); }
+        if (!revealed && loadedPrints === editions.length) { revealed = true; clearTimeout(deadline); setReady(true); }
       }
       if (moving) raf = requestAnimationFrame(tick);
     }
@@ -402,6 +410,7 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
 
     return () => {
       disposed = true;
+      clearTimeout(deadline);
       controlsRef.current = null;
       cancelAnimationFrame(raf);
       pendingImages.forEach((image) => { image.onload = null; image.onerror = null; image.src = ""; });
@@ -575,9 +584,9 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
           style={{
             backgroundImage: editions[activeIndex].image && !dial.back ? `url(${editions[activeIndex].image})` : "none",
             backgroundColor: dial.back ? "#28282b" : editions[activeIndex].color,
-            "--pitch": `${dial.inspect ? dial.angle.x : topView ? 0 : 27}deg`,
-            "--turn": `${dial.inspect ? dial.angle.y : topView ? 0 : -17}deg`,
-            "--roll": `${dial.inspect ? dial.angle.z : topView ? 0 : -11}deg`,
+            "--pitch": `${dial.inspect ? dial.angle.x : topView ? 0 : 17}deg`,
+            "--turn": `${dial.inspect ? dial.angle.y : topView ? 0 : -10}deg`,
+            "--roll": `${dial.inspect ? dial.angle.z : topView ? 0 : -7}deg`,
           } as CSSProperties} /> : <div className={styles.fallbackView}>
           <div ref={fallbackRailRef} className={styles.fallbackRail} style={{ "--position": activeIndex } as CSSProperties}>
             {editions.map((edition, index) => (

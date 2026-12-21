@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ReleaseSignup } from "./ReleaseSignup";
 import { useState } from "react";
 import { useLocale } from "@/components/LocaleProvider";
 import { productCopy } from "@/lib/product-copy";
@@ -29,7 +30,7 @@ export function ShrineExperience({ category }: { category: "metal" }) {
         <div className={styles.tags}><span>{copy.concepts.metal.caption}</span><span>{text.developing}</span></div>
         <p className={styles.description}>{text.metalDescription}</p>
         <button className={styles.more} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{text.more} <span aria-hidden="true">+</span></button>
-        <Link href="/#newsletter" className={styles.primaryButton}>{text.release} <span aria-hidden="true">↗</span></Link>
+        <ReleaseSignup className={styles.primaryButton} label={text.release} edition="artisan" />
         <p className={styles.conceptNote}>{text.conceptNote}</p>
       </div>
       <div className={styles.stageBottom}>

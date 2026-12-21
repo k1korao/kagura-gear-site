@@ -1,4 +1,4 @@
-import { NewsletterForm } from "@/components/NewsletterForm";
+import { ReleaseSignup } from "@/components/ReleaseSignup";
 import { BrandStory } from "@/components/BrandStory";
 import { pageMetadata } from "@/lib/metadata";
 import { getLocale } from "@/lib/locale-server";
@@ -13,7 +13,7 @@ export default async function CollectionPage() {
     <BrandStory />
     <section id="newsletter" className="kagura-newsletter" aria-labelledby="newsletter-title">
       <div><p className="kagura-label">{copy.label}</p><h2 id="newsletter-title">{copy.newsletter}</h2><p>{copy.updates}</p></div>
-      <NewsletterForm light />
+      <ReleaseSignup className="kagura-release-button" />
     </section>
   </main>;
 }

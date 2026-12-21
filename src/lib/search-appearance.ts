@@ -5,17 +5,17 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 export const searchAppearanceCopy = {
   en: {
     title: "Glass Mousepads, Keycaps & Artist Editions",
-    description: "Meet KIKORA (Kikora Gear): glass mousepads and keycaps inspired by games, anime and independent art. Explore Artist glass mousepads, Keycaps Set and Artisan Keycaps, and the story behind the brand.",
+    description: "Meet KIKORA (Kikora Gear): glass mousepads and keycaps inspired by games, anime and independent art. Explore Core and Artist glass mousepads, Keycaps Set and Artisan Keycaps, and the story behind the brand.",
     imageAlt: "KIKORA wordmark with kunai and chain on a black background",
   },
   zh: {
     title: "玻璃鼠标垫、键帽与画师系列",
-    description: "探索 KIKORA 受游戏、动漫和独立艺术启发的桌面收藏。浏览 Artist 画师系列玻璃鼠标垫、键帽套装与个性键帽，了解品牌故事。",
+    description: "探索 KIKORA 受游戏、动漫和独立艺术启发的桌面收藏。浏览 Core 基础系列和 Artist 画师系列 玻璃鼠标垫、键帽套装与个性键帽，了解品牌故事。",
     imageAlt: "黑色背景上带有苦无和锁链的 KIKORA 字标",
   },
   ja: {
     title: "ガラスマウスパッド・キーキャップとアート",
-    description: "ゲームやアニメ、独立した作家の表現から生まれるKIKORA（Kikora Gear）。Artist シリーズのガラスマウスパッド、キーキャップセット、アーティザンキーキャップとブランドの物語をご紹介します。",
+    description: "ゲームやアニメ、独立した作家の表現から生まれるKIKORA（Kikora Gear）。ガラスマウスパッドのCore・Artistシリーズ、キーキャップセット、アーティザンキーキャップとブランドの物語をご紹介します。",
     imageAlt: "黒い背景に苦無とチェーン付きの KIKORA ワードマーク",
   },
 } satisfies Record<Locale, { title: string; description: string; imageAlt: string }>;
@@ -28,7 +28,11 @@ export function homeStructuredData(locale: Locale) {
   const websiteId = `${homeUrl}#website`;
   const imageId = `${homeUrl}#primary-image`;
   const links = [
-    { name: `${navigation.glass} / ${navigation.artist}`, path: "/explore/glass/artist" },
+    { name: navigation.glass, path: "/explore/glass" },
+    ...navigation.collections.map((collection) => ({
+      name: collection.label,
+      path: `/explore/glass/${collection.id}`,
+    })),
     { name: navigation.keycaps, path: "/explore/keycaps" },
     ...navigation.keycapCollections.map(collection => ({
       name: collection.label,

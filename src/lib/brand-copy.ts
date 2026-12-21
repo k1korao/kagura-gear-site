@@ -73,7 +73,7 @@ export const brandCopy: Record<Locale, BrandCopy> = {
     discover: {
       label: "EXPLORE THE OBJECTS", copy: ["One connection. More than one way to collect it.", "Step into a category and explore the ideas taking shape."],
       categories: [
-        { title: "Glass mousepads", aria: "Explore glass mousepads", alt: "Wraith glass mousepad design study", label: "01 / A CANVAS FOR YOUR WORLD", copy: "A whole world, laid out before you." },
+        { title: "Glass mousepads", aria: "Explore glass mousepads", alt: "Wraith glass mousepad design study", label: "01 / A CANVAS FOR YOUR WORLD", copy: "Choose the quiet surface of Core or the full-colour illustrations of Artist." },
         { title: "Keycaps", aria: "Explore keycaps", alt: "", label: "02 / ART AT YOUR FINGERTIPS", copy: "A complete set. A single statement key." },
       ],
     },
@@ -123,8 +123,8 @@ export const brandCopy: Record<Locale, BrandCopy> = {
     discover: {
       label: "探索作品的不同形态", copy: ["同一份热爱，可以有不同的收藏形态。", "选择一个入口，走近正在成形的作品。"],
       categories: [
-        { title: "玻璃鼠标垫", aria: "探索玻璃鼠标垫", alt: "KIKORA 黑白玻璃鼠标垫概念", label: "01 / 为你的世界铺开画布", copy: "完整铺开一个世界。" },
-        { title: "键帽", aria: "探索键帽", alt: "KIKORA 键帽设计概念", label: "02 / 指尖之上的艺术", copy: "让画面经过每一次敲击。", status: "设计研究中" },
+        { title: "玻璃鼠标垫", aria: "探索玻璃鼠标垫", alt: "KIKORA 黑白玻璃鼠标垫概念", label: "01 / 为你的世界铺开画布", copy: "Core 留出专注的空间，Artist 把画师的原创插画铺满桌面。" },
+        { title: "键帽", aria: "探索键帽", alt: "KIKORA 键帽设计概念", label: "02 / 指尖之上的艺术", copy: "用整套键帽统一配色，或让一颗个性键成为焦点。", status: "设计研究中" },
       ],
     },
     closing: { label: "这个世界，才刚刚开始。", title: ["你的热爱，", "也是这个世界的一部分。"], link: "认识 KIKORA" },
@@ -173,7 +173,7 @@ export const brandCopy: Record<Locale, BrandCopy> = {
     discover: {
       label: "作品のかたちを探す", copy: ["ひとつの「好き」に、いくつもの集め方を。", "気になるカテゴリーから、制作中のアイデアをご覧ください。"],
       categories: [
-        { title: "ガラスマウスパッド", aria: "ガラスマウスパッドを見る", alt: "レイスを描いたガラスマウスパッドのデザインスタディ", label: "01 / あなたの世界を描くキャンバス", copy: "ひとつの世界を、目の前いっぱいに。" },
+        { title: "ガラスマウスパッド", aria: "ガラスマウスパッドを見る", alt: "レイスを描いたガラスマウスパッドのデザインスタディ", label: "01 / あなたの世界を描くキャンバス", copy: "余白を活かした Core と、作家の世界が広がる Artist。" },
         { title: "キーキャップ", aria: "キーキャップを見る", alt: "", label: "02 / 指先に触れるアート", copy: "セット全体で楽しむ世界観。ひとつのキーで伝える個性。" },
       ],
     },

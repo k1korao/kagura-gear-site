@@ -1,31 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { ProductActions } from "./ProductActions";
 import { useLocale } from "@/components/LocaleProvider";
-import { KaguraWordmark } from "./KaguraWordmark";
+import { KeycapsPreview } from "./KeycapsPreview";
 import { keycapsCollectionCopy, keycapsCollectionIds, type KeycapsCollection } from "@/lib/keycaps-collection-copy";
 import styles from "./KeycapsCollectionExperience.module.css";
-
-const keyRows = [
-  ["esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "−"],
-  ["tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "⌫"],
-  ["caps", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "↵"],
-  ["shift", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "↑", "shift"],
-  ["ctrl", "⌘", "alt", "KIKORA", "alt", "←", "↓", "→"],
-];
-
-export function KeycapsPreview({ collection }: { collection: KeycapsCollection }) {
-  return collection === "set" ? <div className={styles.setScene} aria-hidden="true">
-    <div className={styles.keyboard}>
-      {keyRows.map((row, index) => <div key={index} className={styles.keyRow}>
-        {row.map((legend, keyIndex) => <div key={`${index}-${keyIndex}`} className={`${styles.key} ${legend === "KIKORA" ? styles.spacebar : ""} ${index === 0 && keyIndex === 0 ? styles.accent : ""}`}>{legend === "KIKORA" ? <KaguraWordmark className={styles.brandMark} /> : <span>{legend}</span>}</div>)}
-      </div>)}
-    </div>
-  </div> : <div className={styles.artisanScene} aria-hidden="true">
-    <div className={styles.artisanKey}><i>↗</i><KaguraWordmark className={styles.brandMark} /></div>
-    <div className={styles.artisanSmall} />
-  </div>;
-}
 
 export function KeycapsCollectionExperience({ collection }: { collection: KeycapsCollection }) {
   const copy = keycapsCollectionCopy[useLocale()];
@@ -49,7 +29,7 @@ export function KeycapsCollectionExperience({ collection }: { collection: Keycap
         <h1 id="keycaps-title">{selected.name}</h1>
         <span className={styles.status}>{copy.developing}</span>
         <p className={styles.story}>{selected.story}</p>
-        <Link href="/#newsletter" className={styles.primaryButton}>{copy.release}<span aria-hidden="true">↗</span></Link>
+        <ProductActions className={styles.primaryButton} label={copy.release} edition={collection} />
         <p className={styles.note}>{copy.conceptNote}</p>
       </div>
     </section>

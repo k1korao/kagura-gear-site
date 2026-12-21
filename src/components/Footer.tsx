@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ReleaseSignup } from "./ReleaseSignup";
 import { useLocale } from "@/components/LocaleProvider";
 import { navigationCopy } from "@/lib/navigation-copy";
 import { siteConfig, supportMailto } from "@/lib/site";
@@ -23,7 +24,8 @@ export function Footer() {
         </div>
         <div className={styles.footerGroup}>
           <h2>{copy.explore}</h2>
-          <Link href="/explore/glass/artist">{copy.glass} / {copy.artist}</Link>
+          <Link href="/explore/glass">{copy.glass}</Link>
+          {copy.collections.map(collection => <Link key={collection.id} className={styles.footerSubLink} href={`/explore/glass/${collection.id}`}>{collection.label}</Link>)}
           <Link href="/explore/keycaps">{copy.keycaps}</Link>
           {copy.keycapCollections.map(collection => <Link key={collection.id} className={styles.footerSubLink} href={`/explore/keycaps/${collection.id}`}>{collection.label}</Link>)}
         </div>
@@ -39,7 +41,7 @@ export function Footer() {
           <span>{copy.status}</span>
           <h2>{copy.invitation[0]}<br />{copy.invitation[1]}</h2>
           <p>{copy.invitationBody}</p>
-          <Link href="/#newsletter">{copy.updatesAction} <span aria-hidden="true">↗</span></Link>
+          <ReleaseSignup label={copy.updatesAction} />
         </div>
       </div>
       <div className={styles.footerBottom}>

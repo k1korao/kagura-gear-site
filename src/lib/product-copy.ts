@@ -2,6 +2,10 @@ import type { Locale } from "@/lib/locale";
 
 const en = {
   categories: { glass: "Glass mousepads", metal: "Metal keycaps" },
+  collections: [
+    { name: "Core glass", caption: "THE ESSENTIALS", description: "A quiet surface. A clear point of view. Our essential glass mousepad direction, designed around the way you play." },
+    { name: "Artist editions", caption: "A CANVAS FOR COLLABORATION", description: "Artist 001 by 电音蟑螂 captures a silver-haired figure in midair. Black shards, manga halftones and scarlet fire sweep across a 490 × 420 mm glass mousepad concept." },
+  ],
   experience: {
     explore: "Explore", allCollections: "ALL COLLECTIONS", glassCollections: "Glass mousepad collections", futureObjects: "01 / FUTURE OBJECTS",
     viewer: "Glass mousepad 3D desk. Click a neighbouring pad, or use the left and right arrow keys to change collection.", conceptVisualization: "concept visualization",
@@ -14,8 +18,13 @@ const en = {
     keyAlt: "KIKORA Reyna keycap concept: red and violet character artwork flowing across individual keycaps on a silver-gray keyboard",
   },
   concepts: {
+    core: {
+      title: "Core glass", index: "01 / GLASS — CORE", tagline: "A clear starting point. Quiet by design.", asideTitle: "Focus on the essentials.", description: "A restrained direction for the KIKORA glass mousepad. Form, proportion, and a clear visual identity.",
+      storyTitle: "Room for what matters.", story: "Core explores the simplest expression of a glass mousepad: a quiet surface and an intentional presence on the desk. The shape shown is a design study; construction and final specifications remain in development.",
+      caption: "Core / form study", question: "What defines the Core direction?", answer: "Core explores a restrained visual design. The charcoal finish shown is a concept; final finish and construction are still to be confirmed.",
+    },
     artist: {
-      title: "Artist editions", index: "01 / GLASS — ARTIST", tagline: "A different perspective, made part of your desk.", asideTitle: "Make room for expression.", description: "Original visual studies exploring color, composition, and the surface of a glass mousepad.",
+      title: "Artist editions", index: "02 / GLASS — ARTIST", tagline: "A different perspective, made part of your desk.", asideTitle: "Make room for expression.", description: "Original visual studies exploring color, composition, and the surface of a glass mousepad.",
       storyTitle: "The surface as a canvas.", story: "Artist 001 by 电音蟑螂 captures a silver-haired figure in midair. Black shards, manga halftones and scarlet fire sweep across a 490 × 420 mm glass mousepad concept.",
       caption: "Artist / 001", question: "Who illustrated Artist 001?", answer: "The illustration is by 电音蟑螂. This glass pad is a concept preview, with release details still to come.",
     },
@@ -41,6 +50,10 @@ const en = {
 
 const zh: typeof en = {
   categories: { glass: "玻璃鼠标垫", metal: "金属键帽" },
+  collections: [
+    { name: "Core 基础系列", caption: "回归纯粹", description: "让桌面安静下来，让注意力回到游戏。Core 从简洁的形态出发，探索玻璃鼠标垫最纯粹的样子。" },
+    { name: "Artist 画师系列", caption: "为创作留一块空间", description: "画师电音蟑螂笔下，银发与赤瞳从黑白碎片中跃出。Artist 001 将漫画网点和猩红火焰铺上 490 × 420 mm 的玻璃垫，让黑白桌搭多一笔醒目的红。" },
+  ],
   experience: {
     explore: "探索", allCollections: "全部系列", glassCollections: "玻璃鼠标垫系列", futureObjects: "01 / 未来企划",
     viewer: "玻璃鼠标垫三维桌面。点击旁边的鼠标垫，或使用键盘左右方向键切换系列。", conceptVisualization: "概念效果图",
@@ -53,8 +66,13 @@ const zh: typeof en = {
     keyAlt: "KIKORA 蕾娜键帽概念：红紫色角色画面连续铺展在银灰色键盘的独立键帽上",
   },
   concepts: {
+    core: {
+      title: "Core 基础系列", index: "01 / 玻璃鼠标垫 — CORE", tagline: "从简洁出发，为专注留白。", asideTitle: "把注意力留给真正重要的事。", description: "简洁的形态、恰好的比例、清晰的视觉。KIKORA 对基础玻璃鼠标垫的设计探索。",
+      storyTitle: "桌面上的一块留白。", story: "Core 探索玻璃鼠标垫最简洁的表达：安静的表面，有分寸的存在感。当前展示为造型概念，产品结构与最终规格仍在开发中。",
+      caption: "Core / 造型研究", question: "Core 系列的设计方向是什么？", answer: "Core 以克制、简洁的视觉为出发点。目前展示的炭黑表面是概念效果，最终表面处理与结构尚待确认。",
+    },
     artist: {
-      title: "Artist 画师系列", index: "01 / 玻璃鼠标垫 — ARTIST", tagline: "让另一种视角，成为桌面的一部分。", asideTitle: "为表达留出空间。", description: "以玻璃鼠标垫为画布，探索色彩、构图与原创视觉。",
+      title: "Artist 画师系列", index: "02 / 玻璃鼠标垫 — ARTIST", tagline: "让另一种视角，成为桌面的一部分。", asideTitle: "为表达留出空间。", description: "以玻璃鼠标垫为画布，探索色彩、构图与原创视觉。",
       storyTitle: "让表面成为画布。", story: "画师电音蟑螂笔下，银发与赤瞳从黑白碎片中跃出。Artist 001 将漫画网点和猩红火焰铺上 490 × 420 mm 的玻璃垫，让黑白桌搭多一笔醒目的红。",
       caption: "Artist / 001", question: "Artist 001 的画师是谁？", answer: "首幅插画由电音蟑螂绘制，玻璃垫为设计预览，发售信息待公布。",
     },
@@ -70,7 +88,7 @@ const zh: typeof en = {
     notes: "KIKORA / 产品手记", close: "关闭", closeLabel: "关闭产品详情", designDimensions: "设计尺寸 490 × 420 mm", designConcept: "设计概念", specsTbc: "最终规格待确认", conceptDeveloping: "概念设计 / 开发中", layoutTbc: "配列与键帽高度待确认", information: "详情",
     metalLead: "提前看看，我们正在构思什么。", lead: "产品细节，正在逐步打磨。", specNote: "最终规格、价格与发售时间，将随开发进度陆续公布。", signoff: "KIKORA / 为日常，添一点自己的表达。",
     confirmedQuestion: "目前有哪些已确定的规格？", glassAnswer: "设计尺寸为 490 × 420 mm。玻璃厚度、表面处理与底部结构尚待确认。", otherAnswer: "当前预览用于呈现设计方向。最终材质、尺寸、结构与适配范围尚未公布。",
-    releaseQuestion: "如何获得发售消息？", releaseMetal: "金属键帽仍属未来企划。", releaseDeveloping: "该产品方向正在开发中。", releaseBefore: "价格与发售时间尚未公布。可前往", newsletter: "发售动态订阅", releaseAfter: "，关注后续消息。",
+    releaseQuestion: "如何获得发售消息？", releaseMetal: "金属键帽仍属未来企划。", releaseDeveloping: "该产品方向正在开发中。", releaseBefore: "价格与发售时间尚未公布。可", newsletter: "订阅发售动态", releaseAfter: "，关注后续消息。",
     overview: "产品概览", releaseNote: "最终规格待确认，发售信息将另行公布。", footer1: "你的桌面，", footer2: "你的表达。",
   },
   sound: {
@@ -80,6 +98,10 @@ const zh: typeof en = {
 
 const ja: typeof en = {
   categories: { glass: "ガラスマウスパッド", metal: "メタルキーキャップ" },
+  collections: [
+    { name: "Core シリーズ", caption: "シンプルを、突き詰める", description: "デスクには余白を、プレイには集中を。Core は、ガラスマウスパッドのシンプルなかたちを探るシリーズです。" },
+    { name: "Artist シリーズ", caption: "表現が広がる、一枚のキャンバス", description: "电音蟑螂が描く Artist 001。銀髪のキャラクターと真紅の炎が、490 × 420 mm のガラスマウスパッドの上で躍動します。" },
+  ],
   experience: {
     explore: "コレクションを見る：", allCollections: "すべてのコレクション", glassCollections: "ガラスマウスパッドのシリーズ", futureObjects: "01 / これからのプロダクト",
     viewer: "ガラスマウスパッドの 3D プレビュー。隣のパッドをクリックするか、左右の矢印キーでシリーズを切り替えられます。", conceptVisualization: "のコンセプトビジュアル",
@@ -92,8 +114,13 @@ const ja: typeof en = {
     keyAlt: "シルバーグレーのキーボードに、赤と紫のレイナのアートワークがキーをまたいで広がる KIKORA キーキャップのコンセプト",
   },
   concepts: {
+    core: {
+      title: "Core シリーズ", index: "01 / ガラスマウスパッド — CORE", tagline: "シンプルなかたちから、静かな存在感を。", asideTitle: "大切なことに、集中できるように。", description: "かたち、バランス、そして一目で伝わる個性。KIKORA が考える、シンプルなガラスマウスパッドです。",
+      storyTitle: "デスクに、余白を。", story: "Core が目指すのは、ガラスマウスパッドの最もシンプルな表現。落ち着いた表面と、デスクに自然になじむ佇まいを探っています。表示しているのはデザインスタディで、構造と最終仕様は開発中です。",
+      caption: "Core / フォルムスタディ", question: "Core はどのようなシリーズですか？", answer: "余計な要素を抑えた、シンプルなビジュアルを探るシリーズです。表示しているチャコールの表面はコンセプトで、最終的な仕上げと構造は未定です。",
+    },
     artist: {
-      title: "Artist シリーズ", index: "01 / ガラスマウスパッド — ARTIST", tagline: "いつものデスクに、新しい視点を。", asideTitle: "自分らしい表現のために。", description: "ガラスマウスパッドをキャンバスに、色や構図を探るオリジナルのビジュアルスタディ。",
+      title: "Artist シリーズ", index: "02 / ガラスマウスパッド — ARTIST", tagline: "いつものデスクに、新しい視点を。", asideTitle: "自分らしい表現のために。", description: "ガラスマウスパッドをキャンバスに、色や構図を探るオリジナルのビジュアルスタディ。",
       storyTitle: "一枚のパッドを、キャンバスに。", story: "电音蟑螂が描く Artist 001。銀髪のキャラクターと真紅の炎が、490 × 420 mm のガラスマウスパッドの上で躍動します。",
       caption: "Artist / 001", question: "Artist 001 の作者は？", answer: "イラストは电音蟑螂による作品です。ガラスパッドは開発中で、発売時期は未定です。",
     },

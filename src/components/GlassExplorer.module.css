@@ -106,9 +106,11 @@
 }
 .stage[data-dial=true] .fallback { display: grid; place-items: center; }
 .fallbackPlate {
-  width: min(74cqw, 80cqh);
+  width: min(82cqw, 87cqh);
   aspect-ratio: 49 / 42;
-  background-size: cover;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
   border-radius: 3%;
   box-shadow: 0 3px 0 #809297, 0 5px 0 #343439, var(--contact), var(--shadow);
   transform: rotateZ(calc(-1 * var(--roll))) rotateX(calc(-1 * (var(--pitch) + var(--lean-x, 0deg)))) rotateY(calc(var(--turn) + var(--lean-y, 0deg) + var(--peek, 0deg)));

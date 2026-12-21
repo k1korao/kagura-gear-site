@@ -1,0 +1,42 @@
+.veil {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #f5f6f6;
+  color: #101115;
+  animation: appear .13s ease-out both;
+}
+.veil::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  background: var(--release-pearl) 0 50% / 230% 100%;
+  opacity: .76;
+  animation: nacre 1.32s cubic-bezier(.32,0,.22,1) infinite alternate;
+}
+.imprint {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  animation: develop .5s cubic-bezier(.15,.75,.19,1) both;
+}
+.mark { width: min(216px, 48vw); height: auto; }
+.imprint span { font-size: 14px; font-weight: 600; }
+.veil[data-leaving="true"] { animation: lift .46s cubic-bezier(.68,.02,.24,1) both; }
+.veil[data-leaving="true"] .imprint { animation: dissolve .29s ease-in both; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes nacre { to { background-position: 100% 50%; } }
+@keyframes develop {
+  from { opacity: 0; transform: translateY(8px); clip-path: inset(0 100% 0 -10%); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0 -10% 0 -10%); }
+}
+@keyframes lift {
+  from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 118%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% -18%, 0 0); }
+}
+@keyframes dissolve { to { opacity: 0; transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .veil { display: none; } }

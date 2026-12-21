@@ -18,8 +18,8 @@ The default development address is `http://localhost:3000`.
 
 ## Current pages and interactions
 
-- `/` and `/shrine`: brand story, original logo keycaps, local lettering interaction and black/white glass preview.
-- `/explore/glass/artist`: Artist glass mousepads. The old glass index, Core and Cover URLs redirect here.
+- `/` and `/shrine`: brand story, original logo keycaps, local KIKORA PLAY coupon preview and black/white glass preview.
+- `/explore/glass`: Core and Artist glass mousepads. The retired Cover URL redirects to the glass index.
 - `/explore/keycaps` and its collection pages: keycap concepts.
 - `/about`, `/faq` and `/contact`: brand information and enquiries.
 - Shipping, returns, privacy and terms pages describe the current showcase stage.
@@ -27,7 +27,7 @@ The default development address is `http://localhost:3000`.
 - English, Japanese and Simplified Chinese copy, keyboard controls and reduced-motion support remain available.
 - The Artist glass gallery at `/explore/glass/artist` uses an indexed rotary stage. Tap the active illustration to lift it, move the pointer or drag to tilt it, and tap again or press Escape to return. Swipe, horizontal wheel, arrow keys and direct links are supported, including such as `?art=artist-001`. Edit translations and swatches in `src/lib/artist-editions.ts`. The first featured illustration is by 电音蟑螂. Slots 002–004 are intentionally blank.
 
-The logo keyboard is a local visual interaction. It does not submit text or contact an external service. Product images are concepts, and do not establish stock, final specifications, prices or release dates.
+The logo keyboard (#kikora-play) is a preview. Spelling KIKORA with the shuffled keys or a physical keyboard shows only a DEMO code. No input is sent to a server, no codes are allocated and no checkout discount is active. For a separate offline batch of 50 inactive candidates, run `node scripts/generate-coupon-batch.mjs ../KIKORA-PLAY-02.csv` using a new private destination. Never publish the inventory. A live campaign requires confirmed terms, Shopify discounts and a server-side claim ledger. Product images are concepts, and do not establish stock, final specifications, prices or release dates.
 
 ## Contact and email updates
 
@@ -41,7 +41,7 @@ The public inbox is `official@kikoragear.com`. Set it in `src/lib/site.ts` for t
 
 Never commit credentials. `.env.example` contains public defaults and empty placeholders for server credentials and sender addresses. Missing email configuration returns a clear unavailable response and an email-app fallback. Do not test the live forms with invented addresses.
 
-Newsletter notifications go to the three team inboxes listed in `src/app/api/newsletter/route.ts`. This feature does not store a subscriber database, deduplicate signups, schedule campaigns or manage an unsubscribe list. The existing reply-to-unsubscribe contact option remains available. The Artist 001 release reminder opens the same newsletter form in a dialog without leaving the gallery. The newsletter tests mock all provider calls and send no email.
+Newsletter notifications go to the three team inboxes listed in `src/app/api/newsletter/route.ts`. This feature does not store a subscriber database, deduplicate signups, schedule campaigns or manage an unsubscribe list. The existing reply-to-unsubscribe contact option remains available. Release buttons open a shared, localized email dialog in place. The collection preview changes with the entry point; all signups use the same newsletter and consent. The newsletter tests mock all provider calls and send no email.
 
 Mail APIs allow the current `kikoragear.com` and `www.kikoragear.com` origins, plus same-origin requests for previews and local development. Origin checks are not authentication for non-browser clients.
 

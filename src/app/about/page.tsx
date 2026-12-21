@@ -1,3 +1,4 @@
+import { ReleaseSignup } from "@/components/ReleaseSignup";
 import Image from "next/image";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
@@ -74,7 +75,7 @@ export default async function AboutPage() {
         <p className={styles.eyebrow}>{copy.invitationLabel}</p>
         <h2 id="invitation-title">{copy.invitationTitle[0]}<br />{copy.invitationTitle[1]}</h2>
         <p>{copy.invitationBody[0]}<br />{copy.invitationBody[1]}</p>
-        <Link className={styles.button} href="/#newsletter">{copy.invitationAction} <span aria-hidden="true">↗</span></Link>
+        <ReleaseSignup className={styles.button} label={copy.invitationAction} />
       </section>
     </main>
   );

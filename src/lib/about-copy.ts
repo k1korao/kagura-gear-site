@@ -18,7 +18,7 @@ export const aboutCopy = {
     creatorStatus: "Artist collaboration program · In development", creatorAction: "Tell us about your work", mailSubject: "Artist collaboration / KIKORA",
     objectsLabel: "04 / ART TAKES FORM", objectsTitle: ["One world.", "More ways to keep it."], objectsBody: "We’re exploring three kinds of objects, bringing the image, the feel and the way you use them into the work itself.",
     objects: [
-      { href: "/explore/glass/artist", label: "01 / GLASS MOUSEPADS", title: "Glass mousepads", body: "A full canvas at the center of your desk.", action: "Explore the direction" },
+      { href: "/explore/glass", label: "01 / GLASS MOUSEPADS", title: "Glass mousepads", body: "A full canvas at the center of your desk.", action: "Explore the direction" },
       { href: "/explore/keycaps", label: "02 / KEYCAPS", title: "Keycaps", body: "Explore complete keycap sets and individual artisan keys.", action: "See what’s taking shape" },
     ],
     invitationLabel: "THE STORY IS STILL BEING WRITTEN.", invitationTitle: ["Find your world.", "Keep a piece of it close."], invitationBody: ["Artist collaborations and limited-edition collections are in development.", "Follow the next idea, the next artist and the next piece as they take shape."], invitationAction: "Follow new editions",
@@ -42,7 +42,7 @@ export const aboutCopy = {
     creatorStatus: "画师共创计划 · 筹备中", creatorAction: "与我们聊聊你的创作", mailSubject: "画师共创合作 / Artist collaboration",
     objectsLabel: "04 / 艺术，有了形状", objectsTitle: ["同一个世界，", "不止一种收藏方式。"], objectsBody: "我们正在探索两种载体。让画面、触感与日常使用，一起成为作品的一部分。",
     objects: [
-      { href: "/explore/glass/artist", label: "01 / 玻璃鼠标垫", title: "玻璃鼠标垫", body: "让一整幅画，成为桌面的视觉中心。", action: "探索作品方向" },
+      { href: "/explore/glass", label: "01 / 玻璃鼠标垫", title: "玻璃鼠标垫", body: "让一整幅画，成为桌面的视觉中心。", action: "探索作品方向" },
       { href: "/explore/keycaps", label: "02 / 艺术键帽", title: "艺术键帽", body: "把角色、色彩与构图，带到每一次触碰。", action: "探索作品方向" },
     ],
     invitationLabel: "我们的故事，仍在继续。", invitationTitle: ["世界很大。", "把与你共鸣的，留在身边。"], invitationBody: ["共创系列与限定作品正在筹备。", "下一位创作者、下一件作品，我们一起等待。"], invitationAction: "关注新作品",
@@ -66,7 +66,7 @@ export const aboutCopy = {
     creatorStatus: "作家との共創プロジェクト・準備中", creatorAction: "あなたの作品について聞かせてください", mailSubject: "作家コラボレーションのご相談 / KIKORA",
     objectsLabel: "04 / アートを、触れられるかたちに", objectsTitle: ["ひとつの世界を、", "いろいろなかたちで集める。"], objectsBody: "いま構想しているのは、3つのプロダクト。絵の魅力も、触れた感覚も、使う時間も、作品の一部にしたいと考えています。",
     objects: [
-      { href: "/explore/glass/artist", label: "01 / ガラスマウスパッド", title: "ガラスマウスパッド", body: "一枚の絵を、デスクの中心に。", action: "コンセプトを見る" },
+      { href: "/explore/glass", label: "01 / ガラスマウスパッド", title: "ガラスマウスパッド", body: "一枚の絵を、デスクの中心に。", action: "コンセプトを見る" },
       { href: "/explore/keycaps", label: "02 / キーキャップ", title: "キーキャップ", body: "セット全体で楽しむデザインと、一つのキーに宿る個性。", action: "開発中のシリーズを見る" },
     ],
     invitationLabel: "物語は、これからも続いていく。", invitationTitle: ["心に響いた世界を、", "いつもそばに。"], invitationBody: ["作家との共創シリーズ、限定コレクションを準備しています。", "次に出会う作家と作品を、一緒に楽しみにしていてください。"], invitationAction: "新作の情報を受け取る",
