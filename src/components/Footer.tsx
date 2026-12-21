@@ -9,10 +9,6 @@ import { QQGroup } from "./QQGroup";
 import { DiscordIcon } from "./DiscordIcon";
 import styles from "./Navbar.module.css";
 
-function selectCategory(category: "glass" | "metal", collection?: "core" | "artist" | "covers") {
-  window.dispatchEvent(new CustomEvent("kagura:category", { detail: { category, ...(collection ? { collection } : {}) } }));
-}
-
 export function Footer() {
   const copy = navigationCopy[useLocale()];
   return (
@@ -27,10 +23,7 @@ export function Footer() {
         </div>
         <div className={styles.footerGroup}>
           <h2>{copy.explore}</h2>
-          <Link href="/explore/glass" onClick={() => selectCategory("glass")}>{copy.glass}</Link>
-          <Link className={styles.footerSubLink} href="/explore/glass/core" onClick={() => selectCategory("glass", "core")}>{copy.collections[0].label}</Link>
-          <Link className={styles.footerSubLink} href="/explore/glass/artist" onClick={() => selectCategory("glass", "artist")}>{copy.collections[1].label}</Link>
-          <Link className={styles.footerSubLink} href="/explore/glass/covers" onClick={() => selectCategory("glass", "covers")}>{copy.collections[2].label}</Link>
+          <Link href="/explore/glass/artist">{copy.glass} / {copy.artist}</Link>
           <Link href="/explore/keycaps">{copy.keycaps}</Link>
           {copy.keycapCollections.map(collection => <Link key={collection.id} className={styles.footerSubLink} href={`/explore/keycaps/${collection.id}`}>{collection.label}</Link>)}
         </div>

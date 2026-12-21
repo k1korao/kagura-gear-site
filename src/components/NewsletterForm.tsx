@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useId, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { useLocale } from "@/components/LocaleProvider";
 import { supportMailto } from "@/lib/site";
 import { supportCopy } from "@/lib/support-copy";
@@ -12,7 +13,11 @@ type NewsletterState = {
   fallbackEmail?: string;
 };
 
-export function NewsletterForm({ light = false }: { light?: boolean }) {
+export function NewsletterForm({ light = false, stacked = false, onSubscribed }: {
+  light?: boolean;
+  stacked?: boolean;
+  onSubscribed?: () => void;
+}) {
   const locale = useLocale();
   const copy = supportCopy[locale].newsletter;
   const id = useId();
@@ -51,6 +56,7 @@ export function NewsletterForm({ light = false }: { light?: boolean }) {
       }
       form.reset();
       setState({ status: "sent", notice: "sent" });
+      onSubscribed?.();
     } catch {
       setState({ status: "error", notice: "uncertain", fallbackEmail: email });
     } finally {
@@ -58,17 +64,22 @@ export function NewsletterForm({ light = false }: { light?: boolean }) {
     }
   }
 
-  return <form onSubmit={handleSubmit} onChange={() => { if (!pending.current && state.status !== "idle") setState({ status: "idle" }); }} noValidate className={styles.newsletter} data-light={light} aria-busy={state.status === "sending"}>
+  const submit = <button type="submit" disabled={state.status === "sending"} className={stacked ? undefined : styles.newsletterButton}>
+    {state.status === "sending" ? copy.sending : copy.submit}
+    {stacked && <ArrowRight size={18} aria-hidden="true" />}
+  </button>;
+  return <form onSubmit={handleSubmit} onChange={() => { if (!pending.current && state.status !== "idle") setState({ status: "idle" }); }} noValidate className={stacked ? undefined : styles.newsletter} data-light={light} aria-busy={state.status === "sending"}>
     <div className={styles.trap} aria-hidden="true"><label htmlFor={`${id}-company`}>{copy.company}</label><input id={`${id}-company`} name="company" tabIndex={-1} autoComplete="off" /></div>
-    <div className={styles.newsletterRow}>
-      <label className="sr-only" htmlFor={`${id}-email`}>{copy.email}</label>
+    <div className={stacked ? undefined : styles.newsletterRow}>
+      <label className={stacked ? undefined : "sr-only"} htmlFor={`${id}-email`}>{copy.email}</label>
       <input id={`${id}-email`} name="email" type="email" autoComplete="email" required maxLength={120} placeholder="you@example.com" className={styles.newsletterInput} disabled={state.status === "sending"} aria-describedby={`${id}-notice`} />
-      <button type="submit" disabled={state.status === "sending"} className={styles.newsletterButton}>{state.status === "sending" ? copy.sending : copy.submit}</button>
+      {!stacked && submit}
     </div>
     <label className={styles.newsletterConsent}><input name="consent" type="checkbox" required disabled={state.status === "sending"} aria-describedby={`${id}-notice`} /><span>{copy.consent}</span></label>
     <div id={`${id}-notice`} className={styles.newsletterNotice} data-status={state.status} aria-live="polite" aria-atomic="true">
       {state.notice ? <p>{copy.notices[state.notice]}</p> : null}
       {state.fallbackEmail ? <a className={styles.fallback} href={supportMailto(copy.mailSubject, copy.mailBody.replace("{email}", state.fallbackEmail))}>{copy.emailAction}</a> : null}
     </div>
+    {stacked && submit}
   </form>;
 }

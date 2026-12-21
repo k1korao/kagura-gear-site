@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import styles from "./ShrineDetails.module.css";
-import { AlbumArtwork } from "./AlbumArtwork";
 import { useLocale } from "@/components/LocaleProvider";
 import { productCopy } from "@/lib/product-copy";
 
@@ -11,12 +10,9 @@ type Tab = "specs" | "story" | "faq";
 type ShrineDetailsProps = {
   open: boolean;
   onClose: () => void;
-  kind: "glass" | "metal";
-  collection?: "core" | "artist" | "covers";
-  edition?: number;
 };
 
-export function ShrineDetails({ open, onClose, kind, collection = "core", edition = 0 }: ShrineDetailsProps) {
+export function ShrineDetails({ open, onClose }: ShrineDetailsProps) {
   const locale = useLocale();
   const copy = productCopy[locale];
   const text = copy.details;
@@ -26,21 +22,9 @@ export function ShrineDetails({ open, onClose, kind, collection = "core", editio
   const backdropPointerDown = useRef(false);
   const [activeTab, setActiveTab] = useState<Tab>("specs");
   const id = useId();
-  const isGlass = kind === "glass";
-  const isCovers = isGlass && collection === "covers";
-  const isMetal = kind === "metal";
-  const concept = copy.concepts[isGlass ? collection : kind];
-  const editionName = copy.editionNames[edition] ?? copy.editionNames[0];
-  const title = isCovers ? editionName : concept.title;
-  const specifications = isGlass ? [
-    [text.category, copy.categories.glass],
-    [text.collection, concept.title],
-    ...(isCovers ? [[text.edition, editionName]] : []),
-    [text.dimensions, "490 × 420 mm"],
-    [text.thickness, text.tbc],
-    [text.surface, text.tbc],
-    [text.status, copy.experience.developing],
-  ] : [
+  const concept = copy.concepts.metal;
+  const title = concept.title;
+  const specifications = [
     [text.direction, copy.categories.metal],
     [text.preview, text.geometric],
     [text.materialsFinish, text.tbc],
@@ -132,20 +116,11 @@ export function ShrineDetails({ open, onClose, kind, collection = "core", editio
               <p>{concept.tagline}</p>
             </div>
 
-            {isGlass ? (
-              <figure className={styles.visual}>
-                <div className={`${styles.glassPad} ${collection === "core" ? styles.corePad : collection === "artist" ? styles.artistPad : ""}`} aria-hidden="true">
-                  {isCovers ? <AlbumArtwork edition={edition} /> : collection === "artist" ? <><span className={styles.artistOrbit} /><span className={styles.artistPlane} /><span className={styles.padMark}>KIKORA / ARTIST</span></> : <><span className={styles.coreSheen} /><span className={styles.padMark}>KIKORA / CORE</span></>}
-                </div>
-                <figcaption>{isCovers ? editionName : concept.caption}<span>{isCovers ? text.designDimensions : text.designConcept}</span></figcaption>
-              </figure>
-            ) : (
-              <figure className={`${styles.visual} ${styles.metalVisual}`}>
-                <div className={styles.metalObject} aria-hidden="true"><div className={styles.metalFace}><span>K</span><i /></div></div>
-                <span className={styles.conceptBadge}>{text.conceptDeveloping}</span>
-                <figcaption>{concept.caption}<span>{text.specsTbc}</span></figcaption>
-              </figure>
-            )}
+            <figure className={`${styles.visual} ${styles.metalVisual}`}>
+              <div className={styles.metalObject} aria-hidden="true"><div className={styles.metalFace}><span>K</span><i /></div></div>
+              <span className={styles.conceptBadge}>{text.conceptDeveloping}</span>
+              <figcaption>{concept.caption}<span>{text.specsTbc}</span></figcaption>
+            </figure>
 
             <div className={styles.tabList} role="tablist" aria-label={`${title} ${text.information}`}>
               {tabs.map((tab) => (
@@ -175,7 +150,7 @@ export function ShrineDetails({ open, onClose, kind, collection = "core", editio
               tabIndex={0}
               className={styles.panel}
             >
-              <p className={styles.panelLead}>{isMetal ? text.metalLead : text.lead}</p>
+              <p className={styles.panelLead}>{text.metalLead}</p>
               <dl className={styles.specs}>{specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
               <p className={styles.specNote}>{text.specNote}</p>
             </section>
@@ -202,8 +177,8 @@ export function ShrineDetails({ open, onClose, kind, collection = "core", editio
               className={`${styles.panel} ${styles.faq}`}
             >
               <details open><summary>{concept.question}</summary><p>{concept.answer}</p></details>
-              <details><summary>{text.confirmedQuestion}</summary><p>{isGlass ? text.glassAnswer : text.otherAnswer}</p></details>
-              <details><summary>{text.releaseQuestion}</summary><p>{isMetal ? text.releaseMetal : text.releaseDeveloping}{text.releaseBefore}<Link href="/#newsletter" onClick={onClose}>{text.newsletter}</Link>{text.releaseAfter}</p></details>
+              <details><summary>{text.confirmedQuestion}</summary><p>{text.otherAnswer}</p></details>
+              <details><summary>{text.releaseQuestion}</summary><p>{text.releaseMetal}{text.releaseBefore}<Link href="/#newsletter" onClick={onClose}>{text.newsletter}</Link>{text.releaseAfter}</p></details>
             </section>
           </div>
 
@@ -211,7 +186,6 @@ export function ShrineDetails({ open, onClose, kind, collection = "core", editio
             <span className={styles.eyebrow}>KIKORA / {title}</span>
             <h3>{concept.asideTitle}</h3>
             <p className={styles.asideDescription}>{concept.description}</p>
-            {isCovers ? <div className={styles.summaryRow}><span>{text.dimensions}</span><strong>490 × 420 mm</strong></div> : null}
             <div className={styles.status}><span aria-hidden="true" />{copy.experience.developing}</div>
             <p className={styles.releaseNote}>{text.releaseNote}</p>
             <Link href="/#newsletter" onClick={onClose} className={styles.primaryLink}>{copy.experience.release}<span aria-hidden="true">↗</span></Link>

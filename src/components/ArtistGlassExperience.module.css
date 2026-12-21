@@ -26,7 +26,7 @@
 .modes button:disabled { opacity: .36; cursor: default; }
 .modes button[aria-pressed=false]:enabled:hover { background: #e7e6eb; }
 .modes button[aria-pressed=true], .presets button[aria-pressed=true], .faceControls button[aria-pressed=true],
-.arrow:hover:not(:disabled), .statement a, .expand:hover {
+.arrow:hover:not(:disabled), .release, .expand:hover {
   background: var(--pearl) var(--light) 50% / 220% 100%;
   color: #101216;
   box-shadow: inset 0 0 0 1px #38364555;
@@ -96,8 +96,8 @@ body:has(.lightbox[open]) { overflow: hidden; }
 .caption p:last-child { text-align: right; max-width: 52%; }
 .statement { display: grid; grid-template-columns: 1fr 1fr; gap: 12%; align-items: center; padding: 36px 0; }
 .statement h2 { font-weight: 600; font-size: 36px; line-height: 1.2; text-wrap: balance; }
-.statement a { display: inline-flex; gap: 24px; align-items: center; padding: 15px 20px; font-size: 15px; font-weight: 700; margin-top: 22px; }
-.statement a:hover { background: #111214; color: #f6f6f5; }
+.release { display: inline-flex; gap: 24px; align-items: center; padding: 15px 20px; font-size: 15px; font-weight: 700; margin-top: 22px; }
+.release:hover { background: #111214; color: #f6f6f5; }
 .statement p { line-height: 1.7; max-width: 480px; }
 .storyIntro { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dbe2e5; padding: 14px 0 25px; color: #7d8c97; font-size: 10px; }
 .storyIntro > span:last-child { font-size: 21px; }

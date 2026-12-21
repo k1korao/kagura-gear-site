@@ -1,6 +1,6 @@
 # KIKORA design and font sources
 
-The homepage is a brand story. Product explorers live at /explore/glass and /explore/keycaps. Glass has Core, Artist and Cover series. Cover-series artwork is one collection, not the overall site identity. Concept imagery does not establish final manufacturing specifications or announced collaborations.
+The homepage is a brand story. Product explorers live at /explore/glass/artist and /explore/keycaps. Artist is the sole glass series. Concept imagery does not establish final manufacturing specifications or announced collaborations.
 
 ## Typography
 
@@ -16,11 +16,11 @@ The current KIKORA wordmark is the supplied A variant from `logo矢量图.zip`, 
 The public WALLHACK explorer was inspected for its behavior: https://wallhack.com/
 Public reference resources: wh-explorer.js, wh-bundle-3d.js and wh-explorer.css, loaded by that page.
 
-The Cover preview uses the original React and Three.js desk scene. Artist Editions instead uses a fixed camera and an indexed rotating stage. A spring brings a single plate to each stop, swapping prints edge-on. Inspection adds tilt, flip and a moving reflection. All geometry, materials and motion are implemented locally. Both viewers support reduced motion and a CSS fallback.
+Artist Editions uses a fixed camera and an indexed rotating stage. A spring brings a single plate to each stop, swapping prints edge-on. Inspection adds tilt, flip and a moving reflection. All geometry, materials and motion are implemented locally. The viewer supports reduced motion and a CSS fallback.
 
 ## Adding products
 
-Category routing is defined in src/app/explore/[category]/page.tsx. Glass collection metadata and cover editions live in ShrineExperience.tsx. Confirm actual specifications before changing the development status or introducing checkout. The three studio models in GlassExplorer.tsx are concept geometry, not production CAD.
+Artist metadata is defined in src/app/explore/glass/artist/page.tsx. The glass design in GlassExplorer.tsx is concept geometry, not production CAD. Confirm actual specifications before introducing checkout.
 
 ## Artist collectibles and localized copy — October 2026
 
@@ -38,4 +38,4 @@ The A wordmark with kunai and chain is used in navigation, footer, hero, product
 
 The homepage retains its multilingual story, glass-finish switch, interactive keycaps, artwork carousel, collection routes and prelaunch status. Reduced-motion alternatives are retained. Current previews are design studies and do not establish final product artwork or released collaborations.
 
-Artist and Cover edition display names are separately authored in English, Japanese and Simplified Chinese and are shared by selectors, card labels, accessibility labels and detail panels. English lettering inside the artwork remains part of the artwork; the stable `art` identifiers and chosen cover survive a locale change.
+Artist edition display names are separately authored in English, Japanese and Simplified Chinese and are shared by selectors, card labels, accessibility labels and detail panels. English lettering inside the artwork remains part of the artwork; the stable `art` identifiers and chosen edition survive a locale change.

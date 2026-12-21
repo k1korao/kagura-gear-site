@@ -19,7 +19,7 @@ The default development address is `http://localhost:3000`.
 ## Current pages and interactions
 
 - `/` and `/shrine`: brand story, original logo keycaps, local lettering interaction and black/white glass preview.
-- `/explore/glass` and its collection pages: glass design studies.
+- `/explore/glass/artist`: Artist glass mousepads. The old glass index, Core and Cover URLs redirect here.
 - `/explore/keycaps` and its collection pages: keycap concepts.
 - `/about`, `/faq` and `/contact`: brand information and enquiries.
 - Shipping, returns, privacy and terms pages describe the current showcase stage.
@@ -41,7 +41,7 @@ The public inbox is `official@kikoragear.com`. Set it in `src/lib/site.ts` for t
 
 Never commit credentials. `.env.example` contains public defaults and empty placeholders for server credentials and sender addresses. Missing email configuration returns a clear unavailable response and an email-app fallback. Do not test the live forms with invented addresses.
 
-Newsletter notifications go to the three team inboxes listed in `src/app/api/newsletter/route.ts`. This feature does not store a subscriber database, deduplicate signups, schedule campaigns or manage an unsubscribe list. The existing reply-to-unsubscribe contact option remains available. The newsletter tests mock all provider calls and send no email.
+Newsletter notifications go to the three team inboxes listed in `src/app/api/newsletter/route.ts`. This feature does not store a subscriber database, deduplicate signups, schedule campaigns or manage an unsubscribe list. The existing reply-to-unsubscribe contact option remains available. The Artist 001 release reminder opens the same newsletter form in a dialog without leaving the gallery. The newsletter tests mock all provider calls and send no email.
 
 Mail APIs allow the current `kikoragear.com` and `www.kikoragear.com` origins, plus same-origin requests for previews and local development. Origin checks are not authentication for non-browser clients.
 

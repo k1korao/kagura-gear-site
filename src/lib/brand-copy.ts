@@ -24,7 +24,7 @@ type BrandCopy = {
     posterFoot: string; principles: Principle[]; cta: string; ctaNote: string;
     mailSubject: string; mailBody: string; disclaimer: string;
   };
-  discover: { label: string; copy: string[]; categories: Category[]; collections: string[] };
+  discover: { label: string; copy: string[]; categories: Category[] };
   closing: { label: string; title: string[]; link: string };
 };
 
@@ -76,7 +76,6 @@ export const brandCopy: Record<Locale, BrandCopy> = {
         { title: "Glass mousepads", aria: "Explore glass mousepads", alt: "Wraith glass mousepad design study", label: "01 / A CANVAS FOR YOUR WORLD", copy: "A whole world, laid out before you." },
         { title: "Keycaps", aria: "Explore keycaps", alt: "", label: "02 / ART AT YOUR FINGERTIPS", copy: "A complete set. A single statement key." },
       ],
-      collections: ["Core", "Artist editions", "Cover series"],
     },
     closing: { label: "THIS WORLD IS ONLY JUST BEGINNING.", title: ["What you love", "belongs here, too."], link: "Meet KIKORA" },
   },
@@ -127,7 +126,6 @@ export const brandCopy: Record<Locale, BrandCopy> = {
         { title: "玻璃鼠标垫", aria: "探索玻璃鼠标垫", alt: "KIKORA 黑白玻璃鼠标垫概念", label: "01 / 为你的世界铺开画布", copy: "完整铺开一个世界。" },
         { title: "键帽", aria: "探索键帽", alt: "KIKORA 键帽设计概念", label: "02 / 指尖之上的艺术", copy: "让画面经过每一次敲击。", status: "设计研究中" },
       ],
-      collections: ["Core 基础系列", "Artist 画师系列", "Cover 封面系列"],
     },
     closing: { label: "这个世界，才刚刚开始。", title: ["你的热爱，", "也是这个世界的一部分。"], link: "认识 KIKORA" },
   },
@@ -178,7 +176,6 @@ export const brandCopy: Record<Locale, BrandCopy> = {
         { title: "ガラスマウスパッド", aria: "ガラスマウスパッドを見る", alt: "レイスを描いたガラスマウスパッドのデザインスタディ", label: "01 / あなたの世界を描くキャンバス", copy: "ひとつの世界を、目の前いっぱいに。" },
         { title: "キーキャップ", aria: "キーキャップを見る", alt: "", label: "02 / 指先に触れるアート", copy: "セット全体で楽しむ世界観。ひとつのキーで伝える個性。" },
       ],
-      collections: ["Core シリーズ", "Artist シリーズ", "Cover シリーズ"],
     },
     closing: { label: "この世界は、まだはじまったばかり。", title: ["あなたの「好き」も、", "この世界の一部になる。"], link: "KIKORA について" },
   },

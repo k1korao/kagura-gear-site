@@ -6,11 +6,10 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { createArtistDial } from "./artistDial";
 import { rotatePad, type DialControls } from "@/lib/artist-editions";
 import styles from "./GlassExplorer.module.css";
-import { coverEditions } from "@/lib/product-copy";
 
 type GlassPrint = { id: string; color: string; image?: string };
 type GlassExplorerProps = {
-  editions?: readonly GlassPrint[];
+  editions: readonly GlassPrint[];
   dial?: DialControls;
   active: number;
   topView: boolean;
@@ -40,7 +39,6 @@ type DragState = {
 const WIDTH = 4.9;
 const DEPTH = 4.2;
 const SPACING = 5.85;
-const coverPrints = coverEditions.map(edition => ({ ...edition, image: "/brand/kikora-cover-mark.svg" }));
 const clampPosition = (position: number, count: number) => Math.max(0, Math.min(count - 1, position));
 
 function outline(width: number, height: number, radius: number) {
@@ -79,7 +77,7 @@ function printCanvas(edition: GlassPrint, image?: HTMLImageElement) {
 }
 
 /** A visual product stage. Navigation and product descriptions live in the parent. */
-export function GlassExplorer({ active, topView, onSelect, editions = coverPrints, dial }: GlassExplorerProps) {
+export function GlassExplorer({ active, topView, onSelect, editions, dial }: GlassExplorerProps) {
   const hasMultipleEditions = editions.length > 1;
   const activeIndex = Math.round(clampPosition(active, editions.length));
   const hostRef = useRef<HTMLDivElement>(null);

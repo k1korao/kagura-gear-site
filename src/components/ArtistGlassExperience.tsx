@@ -5,9 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Expand, Hand, Move3d, Scan, X } from "lucide-react";
 import { artistEditions, featuredArtist, rotatePad } from "@/lib/artist-editions";
-import { glassCollectionCopy } from "@/lib/glass-collection-copy";
+import { navigationCopy } from "@/lib/navigation-copy";
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useLocale } from "./LocaleProvider";
+import { ReleaseSignup } from "./ReleaseSignup";
 import { productCopy } from "@/lib/product-copy";
 import styles from "./ArtistGlassExperience.module.css";
 
@@ -21,31 +22,31 @@ const translations = {
     inspect: "Inspect", swipe: "Browse editions", pickUp: "Pick up", putDown: "Put down",
     side: "Choose a side", front: "Artwork side", underside: "Underside · Base", baseNote: "Underside concept only. The custom base pattern, material and final construction are still to be confirmed.",
     view: "Choose a view", views: ["Overview", "Surface", "Edge"], viewer: "Artist glass mousepad concept model", keyboard: "Use left and right arrows to turn, up and down to tilt, and Home to reset.", tilt: "Tilt", turn: "Rotation", reset: "Reset view",
-    back: "Glass mousepads / All collections", label: "02 / ARTIST EDITIONS", title: "A flash of red on a quiet desk.", intro: "Black keys. A white mouse. And a single streak of scarlet between them. For Artist 001, 电音蟑螂 captures the split second a character bursts through a shower of shards.",
+    back: "All collections", label: "01 / ARTIST EDITIONS", title: "A flash of red on a quiet desk.", intro: "Black keys. A white mouse. And a single streak of scarlet between them. For Artist 001, 电音蟑螂 captures the split second a character bursts through a shower of shards.",
     gallery: "Artist concept gallery", empty: "Reserved", updates: "Get release updates", concept: "Design preview only. Final specifications and release dates are pending.",
     scroll: "Inside Artist 001", firstLabel: "THE ILLUSTRATION", firstTitle: "Follow the flame.", firstBody: "Start at the red eyes, then follow the winding flame past a sweep of silver hair. Look closer and the shadows break into tiny ink dots. Step back and the whole frame seems to move, like a manga panel caught mid-turn.",
     secondLabel: "ON YOUR DESK", secondTitle: "Give the artwork room.", secondBody: "The 490 × 420 mm design gives the cape and scattered fragments space to spread. Pair it with a charcoal keyboard to draw out the dark folds, or add a single red keycap to echo the eyes. When you put the mouse aside, the whole scene comes back into view.",
-    dimension: "Design dimensions", specNote: "Thickness, surface finish and base construction are in development.", invitation: "Your world could be next.", invitationText: "Independent artist or original IP creator? Share your portfolio and tell us what you would love to make.", contact: "Start a collaboration conversation", next: "Keep exploring", core: "Core glass", covers: "Cover series",
+    dimension: "Design dimensions", specNote: "Thickness, surface finish and base construction are in development.", invitation: "Your world could be next.", invitationText: "Independent artist or original IP creator? Share your portfolio and tell us what you would love to make.", contact: "Start a collaboration conversation", next: "Keep exploring", previousPad: "Previous mousepad", nextPad: "Next mousepad",
   },
   zh: {
     inspect: "细看", swipe: "拨动选款", pickUp: "拿起细看", putDown: "放回展台",
     side: "选择正面或底部", front: "图案正面", underside: "背面 · 底胶", baseNote: "底部为结构示意，定制底胶的纹路、材质与最终结构尚未确定。",
     view: "选择观察视角", views: ["整体", "表面", "边缘"], viewer: "Artist 玻璃鼠标垫概念模型", keyboard: "左右方向键旋转，上下方向键调整倾斜；Home 键复位。", tilt: "倾斜角度", turn: "左右旋转", reset: "复位视角",
-    back: "玻璃鼠标垫 / 全部系列", label: "02 / 画师系列", title: "给黑白桌面，添一笔猩红。", intro: "黑色键盘，白色鼠标，手边一道掠过的红。KIKORA 画师系列首作 001，定格了电音蟑螂笔下角色冲出碎片的那一瞬。",
+    back: "全部作品", label: "01 / 画师系列", title: "给黑白桌面，添一笔猩红。", intro: "黑色键盘，白色鼠标，手边一道掠过的红。KIKORA 画师系列首作 001，定格了电音蟑螂笔下角色冲出碎片的那一瞬。",
     gallery: "Artist 概念展厅", empty: "预留位", updates: "订阅发售提醒", concept: "当前为玻璃垫设计预览，最终规格与发售日期待定。",
     scroll: "走近 Artist 001", firstLabel: "画面细节", firstTitle: "第一眼是赤瞳。\n再看，火焰在动。", firstBody: "视线从银发下的一双赤瞳出发，顺着领口的红色网点，追到画面边缘翻卷的火焰。靠近看，披风的暗红内衬、发梢细碎的高光和漫画里的半调网点一层层显出来。退后一步，黑色碎片像是正从玻璃里飞出来。",
     secondLabel: "桌面搭配", secondTitle: "为这一帧，\n留一块桌面。", secondBody: "490 × 420 mm 的设计画幅，让披风的轮廓和四散的碎片有空间铺开。配一把深灰键盘，黑色线条会自然延伸到键区。想再醒目一点？换上一颗红色 Esc 键，刚好呼应画里的眼睛。一局结束，把鼠标移到一旁，整幅画又回到眼前。",
-    dimension: "设计尺寸", specNote: "厚度、表面工艺与底部结构仍在开发中。", invitation: "下一幅作品，也许来自你的世界。", invitationText: "面向独立画师与个人 IP 创作者。欢迎带着作品集，和我们聊聊属于你的表达。", contact: "与我们聊聊共创", next: "继续探索", core: "Core 基础系列", covers: "Cover 专辑封面系列",
+    dimension: "设计尺寸", specNote: "厚度、表面工艺与底部结构仍在开发中。", invitation: "下一幅作品，也许来自你的世界。", invitationText: "面向独立画师与个人 IP 创作者。欢迎带着作品集，和我们聊聊属于你的表达。", contact: "与我们聊聊共创", next: "继续探索", previousPad: "上一张鼠标垫", nextPad: "下一张鼠标垫",
   },
   ja: {
     inspect: "細部", swipe: "作品を切り替える", pickUp: "手に取る", putDown: "元に戻す",
     side: "表裏を切り替える", front: "絵柄のある表面", underside: "裏面・ベース", baseNote: "裏面は構造のイメージです。専用ベースの模様・素材・最終的な構造は検討中です。",
     view: "見る角度を選ぶ", views: ["全体", "表面", "エッジ"], viewer: "Artist ガラスマウスパッドのコンセプトモデル", keyboard: "左右キーで回転、上下キーで傾きを調整。Home キーで元の角度に戻ります。", tilt: "傾き", turn: "回転", reset: "角度をリセット",
-    back: "ガラスマウスパッド / すべてのシリーズ", label: "02 / ARTIST シリーズ", title: "モノトーンのデスクに、一筋の赤。", intro: "黒いキーボードと白いマウス。その間を走る鮮烈な赤。Artist 001 は、電光のように破片の中から飛び出す一瞬を电音蟑螂が描いた一枚です。",
+    back: "すべてのコレクション", label: "01 / ARTIST シリーズ", title: "モノトーンのデスクに、一筋の赤。", intro: "黒いキーボードと白いマウス。その間を走る鮮烈な赤。Artist 001 は、電光のように破片の中から飛び出す一瞬を电音蟑螂が描いた一枚です。",
     gallery: "Artist コンセプトギャラリー", empty: "空き枠", updates: "発売情報を受け取る", concept: "デザインプレビューです。最終仕様と発売時期は未定です。",
     scroll: "Artist 001 の世界へ", firstLabel: "イラストの細部", firstTitle: "赤い瞳から、炎の先へ。", firstBody: "銀髪の下で光る瞳から、襟元の赤いドット、そして画面の端を巻く炎へ。近づくとマントの深紅の裏地や髪の艶、漫画のような網点が浮かび、離れると黒い破片が一斉に動き出すように見えます。",
     secondLabel: "デスクのコーディネート", secondTitle: "一枚の絵を置く場所。", secondBody: "490 × 420 mm の画面いっぱいにマントと破片が広がるデザイン。チャコールグレーのキーボードを添え、Esc キーだけを赤にして瞳の色と揃えてみてください。ゲームを終えてマウスを動かせば、また一枚の絵に戻ります。",
-    dimension: "デザイン寸法", specNote: "厚さ、表面の仕上げ、ベース構造は開発中です。", invitation: "次は、あなたの世界から。", invitationText: "イラストレーターやオリジナル IP のクリエイターの皆さまへ。ポートフォリオとともに、かたちにしたい想いを聞かせてください。", contact: "共創について相談する", next: "ほかのシリーズへ", core: "Core シリーズ", covers: "Cover シリーズ",
+    dimension: "デザイン寸法", specNote: "厚さ、表面の仕上げ、ベース構造は開発中です。", invitation: "次は、あなたの世界から。", invitationText: "イラストレーターやオリジナル IP のクリエイターの皆さまへ。ポートフォリオとともに、かたちにしたい想いを聞かせてください。", contact: "共創について相談する", next: "ほかのシリーズへ", previousPad: "前のマウスパッド", nextPad: "次のマウスパッド",
   },
 };
 
@@ -55,7 +56,7 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
   const locale = useLocale();
   const text = translations[locale];
   const copy = productCopy[locale];
-  const glass = glassCollectionCopy[locale];
+  const navigation = navigationCopy[locale];
   const [active, setActive] = useState(initialEdition);
   const [mode, setMode] = useState<"desk" | "top" | "inspect">(startInspect ? "inspect" : "desk");
   const inspecting = mode === "inspect";
@@ -146,7 +147,7 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
       event.currentTarget.style.setProperty("--light", `${Math.round(light * 100)}%`);
     }}>
       <div className={styles.topline}>
-        <Link href="/explore/glass">↖ {text.back}</Link>
+        <Link href="/#discover">↖ {text.back}</Link>
         <span>KIKORA / 490 × 420</span>
       </div>
       <header className={styles.header}>
@@ -201,14 +202,14 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
             {featured && <p className={styles.credit}>{art.credit} <b lang="zh-CN">{featuredArtist.artist}</b></p>}
           </div>
           <div className={styles.chooser} role="group" aria-label={text.gallery}>
-            <button type="button" className={styles.arrow} title={glass.previous} aria-label={glass.previous} disabled={active === 0} onClick={() => selectEdition(active - 1)}><ArrowLeft aria-hidden="true" /></button>
+            <button type="button" className={styles.arrow} title={text.previousPad} aria-label={text.previousPad} disabled={active === 0} onClick={() => selectEdition(active - 1)}><ArrowLeft aria-hidden="true" /></button>
             {artistEditions.map((item, index) => (
               <button type="button" key={item.id} className={styles.thumb} title={"image" in item ? item[locale].name : `${text.empty} 00${index + 1}`}
                 aria-label={"image" in item ? item[locale].name : `${text.empty} 00${index + 1}`} aria-pressed={index === active} onClick={() => index === active && featured ? toggleInspect() : selectEdition(index)}>
                 {"image" in item ? <Image src={item.image} alt="" unoptimized fill draggable={false} /> : <span className={styles.blank} />}
               </button>
             ))}
-            <button type="button" className={styles.arrow} title={glass.next} aria-label={glass.next} disabled={active === artistEditions.length - 1} onClick={() => selectEdition(active + 1)}><ArrowRight aria-hidden="true" /></button>
+            <button type="button" className={styles.arrow} title={text.nextPad} aria-label={text.nextPad} disabled={active === artistEditions.length - 1} onClick={() => selectEdition(active + 1)}><ArrowRight aria-hidden="true" /></button>
           </div>
           {featured ? (
             <button className={styles.expand} type="button" onClick={() => artwork.current?.showModal()}>
@@ -237,7 +238,7 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
             <h2>{text.title}</h2>
             <div>
               <p>{text.intro}</p>
-              <Link href="/#newsletter">{text.updates} <ArrowRight aria-hidden="true" size={18} /></Link>
+              <ReleaseSignup className={styles.release} label={text.updates} closeLabel={copy.details.close} />
             </div>
           </div>
           <div className={styles.story}>
@@ -248,7 +249,14 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
         </section>
       </>}
       <section className={styles.invitation}><span className={styles.eyebrow}>KIKORA / {locale === "zh" ? "开放工作室" : "OPEN STUDIO"}</span><div><h2>{text.invitation}</h2><p>{text.invitationText}</p><Link href="/contact">{text.contact}<span aria-hidden="true">↗</span></Link></div></section>
-      <nav className={styles.next} aria-label={text.next}><span>{text.next}</span><Link href="/explore/glass/core"><small>{copy.collections[0].caption}</small>{text.core}<span aria-hidden="true">↗</span></Link><Link href="/explore/glass/covers"><small>{copy.collections[2].caption}</small>{text.covers}<span aria-hidden="true">↗</span></Link></nav>
+      <nav className={styles.next} aria-label={text.next}>
+        <span>{text.next}</span>
+        {navigation.keycapCollections.map(collection => (
+          <Link key={collection.id} href={`/explore/keycaps/${collection.id}`}>
+            <small>{collection.note}</small>{collection.label}<span aria-hidden="true">↗</span>
+          </Link>
+        ))}
+      </nav>
 
     </main>
   );

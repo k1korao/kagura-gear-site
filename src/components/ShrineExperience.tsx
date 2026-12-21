@@ -7,8 +7,6 @@ import { productCopy } from "@/lib/product-copy";
 import { ShrineDetails } from "./ShrineDetails";
 import styles from "./ShrineExperience.module.css";
 
-export type ProductCategory = "glass" | "metal";
-
 export function ShrineExperience({ category }: { category: "metal" }) {
   const copy = productCopy[useLocale()];
   const text = copy.experience;
@@ -40,6 +38,6 @@ export function ShrineExperience({ category }: { category: "metal" }) {
         <span className={styles.help}>{text.unavailable}</span>
       </div>
     </section>
-    <ShrineDetails open={open} onClose={() => setOpen(false)} kind={category} />
+    <ShrineDetails open={open} onClose={() => setOpen(false)} />
   </div>;
 }

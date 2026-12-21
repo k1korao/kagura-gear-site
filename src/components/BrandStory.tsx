@@ -143,7 +143,7 @@ export function BrandStory() {
         <Image src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
       </Link>
       <div>
-        <p>{navigation.glass} / {navigation.collections[1].label}</p>
+        <p>{navigation.glass} / {navigation.artist}</p>
         <h2>ARTIST <span>001</span></h2>
         <p>{featuredArtist[locale].credit} <strong lang="zh-CN">{featuredArtist.artist}</strong></p>
         <p className={styles.teaser}>{featuredArtist[locale].teaser}</p>
@@ -183,7 +183,20 @@ export function BrandStory() {
     <section id="discover" className={styles.discover} aria-labelledby="discover-title">
       <div className={styles.discoverHeading}><div><p className={styles.eyebrow}>{discover.label}</p><h2 id="discover-title" lang="en">A WORLD.<br /><span>MANY FORMS.</span></h2></div><p><Lines lines={discover.copy} /></p></div>
       <div className={styles.categories}>
-        <article className={styles.category}><Link href="/explore/glass" className={styles.categoryVisual} aria-label={discover.categories[0].aria}><div className={styles.glassStudy} aria-hidden="true"><MonochromePadSurface tone="black" className={styles.padSurface} /></div><span className={styles.categoryArrow} aria-hidden="true">↗</span></Link><div className={styles.categoryHeading}><span>{discover.categories[0].label}</span><h3><Link href="/explore/glass">{discover.categories[0].title}</Link></h3><p>{discover.categories[0].copy}</p><div className={styles.subcategories}><Link href="/explore/glass/core">{discover.collections[0]}</Link><Link href="/explore/glass/artist">{discover.collections[1]}</Link><Link href="/explore/glass/covers">{discover.collections[2]}</Link></div></div></article>
+        <article className={styles.category}>
+          <Link href="/explore/glass/artist" className={styles.categoryVisual} aria-label={discover.categories[0].aria}>
+            <div className={styles.glassStudy} aria-hidden="true">
+              <Image src={featuredArtist.image} alt="" fill unoptimized style={{ borderRadius: "inherit" }} />
+            </div>
+            <span className={styles.categoryArrow} aria-hidden="true">↗</span>
+          </Link>
+          <div className={styles.categoryHeading}>
+            <span>{discover.categories[0].label}</span>
+            <h3><Link href="/explore/glass/artist">{discover.categories[0].title}</Link></h3>
+            <p>{discover.categories[0].copy}</p>
+            <div className={styles.subcategories}><Link href="/explore/glass/artist">{navigation.artist}</Link></div>
+          </div>
+        </article>
         <article className={styles.category}><Link href="/explore/keycaps" className={styles.categoryVisual} aria-label={discover.categories[1].aria}><div className={`${styles.miniKeys} ${styles.metalKeys}`} aria-hidden="true">{["K", "I", "K", "O", "R", "A"].map((key, index) => <span key={index}>{key}</span>)}</div><span className={styles.categoryArrow} aria-hidden="true">↗</span></Link><div className={styles.categoryHeading}><span>{discover.categories[1].label}</span><h3><Link href="/explore/keycaps">{discover.categories[1].title}</Link></h3><p>{discover.categories[1].copy}</p><div className={styles.subcategories}>{navigation.keycapCollections.map(collection => <Link key={collection.id} href={`/explore/keycaps/${collection.id}`}>{collection.label}</Link>)}</div></div></article>
       </div>
     </section>

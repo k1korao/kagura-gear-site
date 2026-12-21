@@ -36,7 +36,7 @@ export const supportCopy: Record<Locale, SupportCopy> = {
       label: "GOOD TO KNOW", title: "About the objects.\nAnd what comes next.", intro: "Here’s what we can confirm today. Full details will appear on each collection page before its release.",
       items: [
         { question: "Can I buy these pieces yet?", answer: "Not yet. The current images are visual and product design studies. Final designs, prices, release dates and purchase details will be announced once they are confirmed." },
-        { question: "What kinds of objects is KIKORA developing?", answer: "We’re developing glass mousepads and metal keycaps. Our glass mousepad directions include Core, Artist Editions and the Cover Series; album-inspired designs are one part of that wider collection. Individual releases will be announced separately." },
+        { question: "What kinds of objects is KIKORA developing?", answer: "We’re developing glass mousepads and metal keycaps. Our first Artist glass mousepad, Artist 001, features an illustration by 电音蟑螂. Individual releases will be announced separately." },
         { question: "Are the glass mousepad specifications final?", answer: "The current glass mousepad concepts target a size of 490 × 420 mm. Glass thickness, surface treatment, edge finishing, backing and final tolerances still need to be confirmed through sampling. Concept images are not final production specifications." },
         { question: "Are the character images released artist collaborations?", answer: "The images currently illustrate our visual and product direction. They are not released artist collaboration products. Participating artists, licensing arrangements and release plans will be announced after they have been confirmed." },
         { question: "How can an artist or original IP creator get involved?", answer: "Our first collaboration programme is in development. Use the contact page to share your portfolio, original characters or creator-owned IP, and tell us what you’d like to explore. We’ll discuss the creative approach, licensing and release arrangements with each collaborator." },
@@ -76,7 +76,7 @@ export const supportCopy: Record<Locale, SupportCopy> = {
       label: "GOOD TO KNOW / 常见问题", title: "关于作品，\n也关于接下来的故事。", intro: "这里整理了当前可以确认的信息。正式发售前，我们会在对应作品页补充完整细节。",
       items: [
         { question: "现在可以购买这些作品吗？", answer: "目前展示的是视觉与产品概念研究，尚未正式开售。最终设计、售价、发售时间和购买方式，会在确认后公布。" },
-        { question: "KIKORA 会有哪些产品类别？", answer: "我们正在探索玻璃鼠标垫与金属键帽。玻璃鼠标垫分为基础、画师与封面系列；音乐专辑灵感是其中一个方向。各系列的具体作品以之后的正式发布为准。" },
+        { question: "KIKORA 会有哪些产品类别？", answer: "我们正在探索玻璃鼠标垫与金属键帽。画师系列的首款玻璃垫 Artist 001 由电音蟑螂绘制，具体规格和发售时间将在确认后公布。" },
         { question: "玻璃鼠标垫的尺寸与工艺确定了吗？", answer: "当前概念玻璃垫以 490 × 420 mm 为目标尺寸。玻璃厚度、表面工艺、边缘处理、底材以及最终公差仍待打样确认，概念图不代表最终生产规格。" },
         { question: "页面上的角色图是已经发布的画师联名吗？", answer: "这些图片目前用于表达视觉与产品设计方向，并非已发布的画师合作款。合作画师、授权范围与具体发行计划，将在确认后另行公布。" },
         { question: "我是画师或个人 IP 创作者，怎样参与？", answer: "首批共创计划正在筹备中。欢迎通过联系页发送作品集、原创角色或个人 IP 链接，并介绍你希望合作的方向。具体共创方式、授权与发行安排会在沟通中确认。" },
@@ -120,7 +120,7 @@ export const supportCopy: Record<Locale, SupportCopy> = {
       label: "GOOD TO KNOW / よくあるご質問", title: "作品のこと。\nこれからのこと。", intro: "現時点でお伝えできる情報をまとめました。詳細は、正式発売までに各作品のページでご案内します。",
       items: [
         { question: "掲載されている作品は購入できますか？", answer: "現在の掲載内容は、ビジュアルと製品のデザインスタディです。まだ販売していません。最終デザイン、価格、発売日、購入方法は、決定後にご案内します。" },
-        { question: "どのようなカテゴリーを展開する予定ですか？", answer: "ガラスマウスパッドとメタルキーキャップを開発しています。ガラスマウスパッドにはコア、アーティストエディション、カバーシリーズがあり、アルバムから着想を得たデザインはそのひとつです。具体的な作品は今後の発表をお待ちください。" },
+        { question: "どのようなカテゴリーを展開する予定ですか？", answer: "ガラスマウスパッドとメタルキーキャップを開発しています。ガラスマウスパッドの Artist シリーズ第1作「Artist 001」は、电音蟑螂のイラストを使用しています。具体的な作品は今後の発表をお待ちください。" },
         { question: "ガラスマウスパッドのサイズや加工方法は決まっていますか？", answer: "現在のコンセプトは、490 × 420 mm を目標サイズとしています。ガラスの厚さ、表面加工、エッジの仕上げ、底面素材、最終的な寸法公差は、試作を通じて確認する予定です。コンセプト画像は最終的な製品仕様を示すものではありません。" },
         { question: "掲載画像は、すでに発表された作家コラボレーションですか？", answer: "現在の画像は、ビジュアルと製品デザインの方向性を示すものです。発売済みの作家コラボレーションではありません。参加作家、利用許諾の範囲、作品の販売計画は、決定後にあらためて発表します。" },
         { question: "作家やオリジナル IP のクリエイターは、どう参加できますか？", answer: "初回の共創企画は準備中です。お問い合わせページから、ポートフォリオやオリジナルキャラクターのリンク、取り組んでみたい内容をお送りください。制作の進め方、利用許諾、販売に関する取り決めは、個別に相談しながら決めていきます。" },
