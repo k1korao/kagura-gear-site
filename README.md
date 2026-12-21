@@ -25,7 +25,7 @@ The default development address is `http://localhost:3000`.
 - Shipping, returns, privacy and terms pages describe the current showcase stage.
 - Legacy shop and product routes redirect to the relevant showcase pages.
 - English, Japanese and Simplified Chinese copy, keyboard controls and reduced-motion support remain available.
-- The Artist glass gallery at `/explore/glass/artist` supports drag, swipe, horizontal wheel, keyboard and direct links such as `?art=artist-001`. Edit translations and swatches in `src/lib/artist-editions.ts`. The first featured illustration is by 电音蟑螂. Slots 002–004 are intentionally blank.
+- The Artist glass gallery at `/explore/glass/artist` uses an indexed rotary stage. Tap the active illustration to lift it, move the pointer or drag to tilt it, and tap again or press Escape to return. Swipe, horizontal wheel, arrow keys and direct links are supported, including such as `?art=artist-001`. Edit translations and swatches in `src/lib/artist-editions.ts`. The first featured illustration is by 电音蟑螂. Slots 002–004 are intentionally blank.
 
 The logo keyboard is a local visual interaction. It does not submit text or contact an external service. Product images are concepts, and do not establish stock, final specifications, prices or release dates.
 

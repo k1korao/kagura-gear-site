@@ -16,3 +16,18 @@ export const artistEditions = [
 ] as const;
 
 export const defaultArtistIndex = 0;
+
+export type PadAngle = { x: number; y: number; z: number };
+export type DialControls = {
+  inspect: boolean;
+  back: boolean;
+  angle: PadAngle;
+  toggle: () => void;
+  rotate: (angle: PadAngle) => void;
+};
+
+const limit = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
+export function rotatePad(angle: PadAngle, dx: number, dy: number): PadAngle {
+  return { ...angle, x: limit(angle.x - dy, -45, 76), y: limit(angle.y + dx, -52, 52) };
+}

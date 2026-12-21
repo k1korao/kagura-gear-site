@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createArtistDial } from "./artistDial";
+import { rotatePad, type DialControls } from "@/lib/artist-editions";
 import styles from "./GlassExplorer.module.css";
 import { coverEditions } from "@/lib/product-copy";
 
 type GlassPrint = { id: string; color: string; image?: string };
 type GlassExplorerProps = {
   editions?: readonly GlassPrint[];
+  dial?: DialControls;
   active: number;
   topView: boolean;
   onSelect: (index: number) => void;
@@ -16,6 +19,7 @@ type GlassExplorerProps = {
 
 type SceneControls = {
   update: () => void;
+  aim: (x: number, y: number) => void;
   hit: (clientX: number, clientY: number) => number | undefined;
 };
 type DragState = {
@@ -28,8 +32,9 @@ type DragState = {
   lastX: number;
   lastTime: number;
   velocity: number;
-  fallbackIndex: number | undefined;
-  intent: "pending" | "horizontal" | "vertical";
+  hit: number | undefined;
+  origin?: DialControls["angle"];
+  intent: "pending" | "horizontal" | "vertical" | "tilt";
 };
 
 const WIDTH = 4.9;
@@ -74,15 +79,15 @@ function printCanvas(edition: GlassPrint, image?: HTMLImageElement) {
 }
 
 /** A visual product stage. Navigation and product descriptions live in the parent. */
-export function GlassExplorer({ active, topView, onSelect, editions = coverPrints }: GlassExplorerProps) {
+export function GlassExplorer({ active, topView, onSelect, editions = coverPrints, dial }: GlassExplorerProps) {
   const hasMultipleEditions = editions.length > 1;
   const activeIndex = Math.round(clampPosition(active, editions.length));
   const hostRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<SceneControls | null>(null);
-  const propsRef = useRef({ active: activeIndex, topView, onSelect });
-  propsRef.current = { active: activeIndex, topView, onSelect };
+  const propsRef = useRef({ active: activeIndex, topView, onSelect, dial });
+  propsRef.current = { active: activeIndex, topView, onSelect, dial };
   const dragRef = useRef<DragState | null>(null);
-  const fallbackRailRef = useRef<HTMLDivElement>(null);
+  const isDial = Boolean(dial);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -120,7 +125,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !isDial;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const canvas = renderer.domElement;
     canvas.className = styles.canvas;
@@ -177,16 +182,16 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(6, -0.001, -2);
     floor.receiveShadow = true;
-    scene.add(floor);
+    if (!isDial) scene.add(floor);
 
     const padShape = outline(WIDTH, DEPTH, 0.115);
     const glassGeometry = geometry(new THREE.ExtrudeGeometry(padShape, {
-      depth: 0.018, bevelEnabled: true, bevelSegments: 3,
+      depth: isDial ? 0.035 : 0.018, bevelEnabled: true, bevelSegments: 3,
       steps: 1, bevelSize: 0.009, bevelThickness: 0.002, curveSegments: 10,
     }));
     glassGeometry.rotateX(-Math.PI / 2);
     const baseGeometry = geometry(new THREE.ExtrudeGeometry(outline(WIDTH - 0.018, DEPTH - 0.018, 0.11), {
-      depth: 0.008, bevelEnabled: false, curveSegments: 10,
+      depth: isDial ? 0.022 : 0.008, bevelEnabled: false, curveSegments: 10,
     }));
     baseGeometry.rotateX(-Math.PI / 2);
     const surfaceGeometry = geometry(new THREE.ShapeGeometry(padShape, 20));
@@ -201,36 +206,42 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
     const baseMaterial = material(new THREE.MeshStandardMaterial({ color: 0x20262a, roughness: 0.92 }));
     const glassMaterial = material(new THREE.MeshPhysicalMaterial({
       color: 0xd1e2e4, roughness: 0.19, metalness: 0.04,
-      clearcoat: 1, clearcoatRoughness: 0.1, transmission: 0.25,
+      clearcoat: 1, clearcoatRoughness: 0.1, transmission: isDial ? 0 : 0.25,
       thickness: 0.022, ior: 1.5, envMapIntensity: 0.8,
     }));
     const edgeMaterial = material(new THREE.LineBasicMaterial({ color: 0xe5edef, transparent: true, opacity: 0.42 }));
-    // Every edition owns a fixed print and physical pad in this continuous rail.
+    const pads: THREE.Group[] = [];
     const prints = editions.map(edition => texture(new THREE.CanvasTexture(printCanvas(edition))));
     const surfaceMaterials = prints.map((map, index) => material(new THREE.MeshPhysicalMaterial({
       map, roughness: 0.61, metalness: 0, clearcoat: 0.22,
       clearcoatRoughness: 0.56, envMapIntensity: 0.45,
-      ...(hasMultipleEditions && editions[index].image && { color: 0x646464, clearcoat: 0.055, emissive: 0xffffff, emissiveIntensity: 0.76, emissiveMap: map, toneMapped: false }),
+      ...(isDial && editions[index].image && { color: 0x646464, clearcoat: 0.055, emissive: 0xffffff, emissiveIntensity: 0.76, emissiveMap: map, toneMapped: false }),
     })));
     const selectable: THREE.Object3D[] = [];
     for (let i = 0; i < editions.length; i += 1) {
       const pad = new THREE.Group();
-      pad.position.x = i * SPACING;
+      if (!isDial) pad.position.x = i * SPACING;
       pad.userData.index = i;
+      pad.userData.printed = Boolean(editions[i].image);
       const base = new THREE.Mesh(baseGeometry, baseMaterial);
+      if (isDial) base.position.y = -.022;
       base.castShadow = true;
       const glass = new THREE.Mesh(glassGeometry, glassMaterial);
-      glass.position.y = 0.01;
+      glass.position.y = isDial ? 0 : 0.01;
       glass.castShadow = true;
       const print = new THREE.Mesh(surfaceGeometry, surfaceMaterials[i]);
-      print.position.y = 0.031;
+      print.position.y = isDial ? .039 : .031;
+      print.name = "print";
       const edge = new THREE.LineSegments(edgeGeometry, edgeMaterial);
-      edge.position.y = 0.01;
+      edge.position.y = glass.position.y;
       pad.add(base, glass, print, edge);
-      selectable.push(print, glass);
-      rail.add(pad);
+      selectable.push(print, glass, base);
+      pads.push(pad);
+      if (!isDial) rail.add(pad);
     }
 
+    const rotor = isDial ? createArtistDial(host, pads, propsRef.current.active) : null;
+    if (rotor) scene.add(rotor.pivot);
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const lookCurrent = new THREE.Vector3();
@@ -269,22 +280,24 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       });
     }
 
-    function updateTargets() {
+    function updateCover(delta: number) {
+      const alpha = reducedMotion ? 1 : 1 - Math.exp(-4.5 * delta);
+      const targetMix = propsRef.current.topView ? 1 : 0;
+      const targetYaw = propsRef.current.topView ? 0 : Math.PI / 7.2;
+      yaw += (targetYaw - yaw) * alpha;
+      viewMix += (targetMix - viewMix) * alpha;
       const activeIndex = dragRef.current?.intent === "horizontal"
         ? dragRef.current.position : propsRef.current.active;
       const mobile = bounds.width <= 749;
       const x = Math.cos(yaw) * activeIndex * SPACING;
       const z = -Math.sin(yaw) * activeIndex * SPACING;
       const aspect = bounds.width / bounds.height;
-      const viewWidth = WIDTH / (mobile ? 0.68 : hasMultipleEditions ? 0.5 : 0.42);
+      const viewWidth = WIDTH / (mobile ? 0.68 : 0.42);
       const fovScale = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const angle = THREE.MathUtils.lerp(hasMultipleEditions ? 0.68 : 0.55, 1.565, viewMix);
-      // Fit the closest corner during the entire desk-to-overhead camera move.
-      const span = Math.sin(yaw) * WIDTH + Math.cos(yaw) * DEPTH;
-      const fitHeight = span * (Math.sin(angle) * 1.13 + Math.cos(angle) * fovScale / 2);
-      const distance = Math.max(hasMultipleEditions ? fitHeight / fovScale : 9, viewWidth / aspect / fovScale);
-      const offset = mobile || hasMultipleEditions ? 0 : 0.18;
-      const lift = hasMultipleEditions ? 0.14 * (1 - viewMix) : mobile ? 0 : fovScale * distance * 0.105;
+      const angle = THREE.MathUtils.lerp(0.55, 1.565, viewMix);
+      const distance = Math.max(9, viewWidth / aspect / fovScale);
+      const offset = mobile ? 0 : 0.18;
+      const lift = mobile ? 0 : fovScale * distance * 0.105;
       lookTarget.set(x + offset, -Math.cos(angle) * lift, z + Math.sin(angle) * lift);
       cameraTarget.set(lookTarget.x, lookTarget.y + Math.sin(angle) * distance, lookTarget.z + Math.cos(angle) * distance);
       rail.rotation.y = yaw;
@@ -293,6 +306,14 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
         lookCurrent.copy(lookTarget);
         positioned = true;
       }
+      cameraCurrent.lerp(cameraTarget, alpha);
+      lookCurrent.lerp(lookTarget, alpha);
+      camera.position.copy(cameraCurrent);
+      camera.lookAt(lookCurrent);
+      key.position.set(lookCurrent.x - 3, 10, lookCurrent.z + 7);
+      key.target.position.set(lookCurrent.x, 0, lookCurrent.z);
+      return cameraCurrent.distanceToSquared(cameraTarget) > 0.000001
+        || Math.abs(viewMix - targetMix) > 0.0001 || Math.abs(yaw - targetYaw) > 0.0001;
     }
 
     function tick(time: number) {
@@ -300,21 +321,12 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       if (disposed || failed || !visible || document.hidden) return;
       const delta = Math.min(lastTime ? (time - lastTime) / 1000 : 1 / 60, 0.05);
       lastTime = time;
-      const alpha = reducedMotion ? 1 : 1 - Math.exp((hasMultipleEditions ? -8.5 : -4.5) * delta);
-      const targetMix = propsRef.current.topView ? 1 : 0;
-      const targetYaw = propsRef.current.topView ? 0 : Math.PI / 7.2;
-      yaw += (targetYaw - yaw) * alpha;
-      viewMix += (targetMix - viewMix) * alpha;
-      updateTargets();
-      cameraCurrent.lerp(cameraTarget, alpha);
-      lookCurrent.lerp(lookTarget, alpha);
-      camera.position.copy(cameraCurrent);
-      camera.lookAt(lookCurrent);
-      key.position.set(lookCurrent.x - 3, 10, lookCurrent.z + 7);
-      key.target.position.set(lookCurrent.x, 0, lookCurrent.z);
-      const moving = cameraCurrent.distanceToSquared(cameraTarget) > 0.000001
-        || Math.abs(viewMix - targetMix) > 0.0001 || Math.abs(yaw - targetYaw) > 0.0001;
-      if (dirty || moving || !rendered) {
+      const { active, topView, dial } = propsRef.current;
+      const drag = dragRef.current;
+      const moving = rotor && dial
+        ? rotor.update(camera, active, topView, dial, drag?.intent === "horizontal" ? drag.position : undefined, delta, reducedMotion)
+        : updateCover(delta);
+      if (dirty || moving || !rendered || rotor) {
         try { renderer.render(scene, camera); }
         catch { failed = true; setReady(false); return; }
         dirty = false;
@@ -346,7 +358,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       const rect = canvas.getBoundingClientRect();
       pointer.set((clientX - rect.left) / rect.width * 2 - 1, -(clientY - rect.top) / rect.height * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
-      const object = raycaster.intersectObjects(selectable, false)[0]?.object;
+      const object = raycaster.intersectObjects(selectable, false).find(hit => hit.object.parent?.visible)?.object;
       return object?.parent?.userData.index as number | undefined;
     }
 
@@ -378,7 +390,14 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       else { cancelAnimationFrame(raf); raf = 0; }
     }, { threshold: 0 });
     intersectionObserver.observe(host);
-    controlsRef.current = { update: () => { dirty = true; start(); }, hit };
+    controlsRef.current = {
+      update: () => { dirty = true; start(); }, hit,
+      aim: (x, y) => {
+        if (!rotor || reducedMotion || (rotor.target.x === x && rotor.target.y === y)) return;
+        rotor.target.set(x, y);
+        start();
+      },
+    };
     loadPrints();
     resize();
 
@@ -396,6 +415,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       geometries.forEach((item) => item.dispose());
       materials.forEach((item) => item.dispose());
       textures.forEach((item) => item.dispose());
+      rotor?.dispose();
       environment?.dispose();
       key.shadow.map?.dispose();
       renderer.renderLists.dispose();
@@ -404,7 +424,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       canvas.remove();
       scene.clear();
     };
-  }, [editions, hasMultipleEditions]);
+  }, [editions, isDial]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -413,7 +433,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
     let lastTime = 0;
     let snapped = false;
     function onWheel(event: WheelEvent) {
-      if (event.ctrlKey || dragRef.current) return;
+      if (event.ctrlKey || dragRef.current || propsRef.current.dial?.inspect) return;
       const horizontal = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
       if (!horizontal || (!event.shiftKey && Math.abs(horizontal) < Math.abs(event.deltaY))) return;
       event.preventDefault();
@@ -434,20 +454,35 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
     return () => host.removeEventListener("wheel", onWheel);
   }, [editions, hasMultipleEditions]);
 
-  useEffect(() => { controlsRef.current?.update(); }, [active, topView]);
+  useEffect(() => {
+    if (!dial?.inspect) {
+      hostRef.current?.style.removeProperty("--lean-x");
+      hostRef.current?.style.removeProperty("--lean-y");
+    }
+    controlsRef.current?.update();
+  }, [active, topView, dial]);
+  const fallbackRailRef = useRef<HTMLDivElement>(null);
+  function aim(x: number, y: number) {
+    controlsRef.current?.aim(x, y);
+    if (!ready) {
+      hostRef.current?.style.setProperty("--lean-x", `${-y * 13}deg`);
+      hostRef.current?.style.setProperty("--lean-y", `${x * 18}deg`);
+    }
+  }
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (!hasMultipleEditions || event.button !== 0 || !event.isPrimary || dragRef.current) return;
     const width = event.currentTarget.clientWidth;
-    const mobile = width <= 749;
-    // Match the physical rail spacing closely enough that a pad follows the hand.
-    const step = Math.max(160, width * (mobile ? 0.68 : 0.5) * SPACING / WIDTH * (topView ? 1 : Math.cos(Math.PI / 7.2)));
+    const step = isDial ? Math.min(520, width * .69)
+      : Math.max(160, width * (width <= 749 ? .68 : .42) * SPACING / WIDTH * (topView ? 1 : Math.cos(Math.PI / 7.2)));
     const tile = (event.target as Element).closest<HTMLElement>("[data-edition]");
+    const hit = ready ? controlsRef.current?.hit(event.clientX, event.clientY) : tile ? Number(tile.dataset.edition) : undefined;
+    if (dial?.inspect && event.pointerType !== "mouse") aim(0, 0);
     dragRef.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
       lastX: event.clientX, lastTime: event.timeStamp, velocity: 0,
       start: activeIndex, position: activeIndex, step, intent: "pending",
-      fallbackIndex: tile ? Number(tile.dataset.edition) : undefined,
+      hit, origin: dial?.inspect ? dial.angle : undefined,
     };
     // Capture on the host immediately so a touch on a fallback child never changes owners mid-swipe.
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -455,22 +490,41 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
 
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
-    if (!drag || drag.id !== event.pointerId) return;
+    if (!drag) {
+      if (dial?.inspect && event.pointerType === "mouse") {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const half = Math.min(bounds.width, bounds.height) / 2;
+        aim(THREE.MathUtils.clamp((event.clientX - bounds.left - bounds.width / 2) / half, -1, 1),
+          THREE.MathUtils.clamp((event.clientY - bounds.top - bounds.height / 2) / half, -1, 1));
+      }
+      return;
+    }
+    if (drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     if (drag.intent === "pending") {
       if (Math.hypot(dx, dy) < 8) return;
-      drag.intent = Math.abs(dx) > Math.abs(dy) * 1.2 ? "horizontal" : "vertical";
+      drag.intent = drag.origin ? "tilt" : Math.abs(dx) > Math.abs(dy) * 1.2 ? "horizontal" : "vertical";
+    }
+    if (drag.intent === "tilt" && drag.origin) {
+      const sensitivity = event.pointerType === "touch" ? .29 : .16;
+      dial?.rotate(rotatePad(drag.origin, dx * sensitivity, dy * sensitivity));
+      return;
     }
     if (drag.intent !== "horizontal") return;
     const elapsed = event.timeStamp - drag.lastTime;
     if (elapsed > 0) drag.velocity = (drag.lastX - event.clientX) / elapsed;
     drag.lastX = event.clientX;
     drag.lastTime = event.timeStamp;
-    const raw = drag.start - dx / drag.step;
+    const travel = -dx / drag.step;
+    const raw = drag.start + (isDial ? THREE.MathUtils.clamp(travel, -1, 1) : travel);
     const bounded = clampPosition(raw, editions.length);
     drag.position = bounded + Math.tanh(raw - bounded) * 0.14;
     event.currentTarget.dataset.dragging = "true";
+    if (!ready && isDial) {
+      event.currentTarget.style.setProperty("--dial-angle", `${-drag.position * 360 / editions.length}deg`);
+      event.currentTarget.style.setProperty("--peek", `${(drag.position - drag.start) * -46}deg`);
+    }
     fallbackRailRef.current?.style.setProperty("--position", String(drag.position));
     controlsRef.current?.update();
   }
@@ -490,11 +544,16 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
         const direction = flick ? Math.sign(drag.velocity) : -Math.sign(dx);
         const steps = flick || Math.abs(dx) > Math.max(36, drag.step * 0.16)
           ? Math.max(1, Math.round(Math.abs(dx) / drag.step)) : 0;
-        next = clampPosition(drag.start + direction * steps, editions.length);
+        next = clampPosition(drag.start + direction * (isDial ? Math.min(steps, 1) : steps), editions.length);
       } else if (drag.intent === "pending") {
-        const hit = ready ? controlsRef.current?.hit(event.clientX, event.clientY) : drag.fallbackIndex;
-        if (hit !== undefined && Number.isFinite(hit)) next = clampPosition(hit, editions.length);
+        const hit = drag.hit;
+        if (hit === activeIndex && dial && editions[hit].image) dial.toggle();
+        else if (hit !== undefined && Number.isFinite(hit)) next = clampPosition(hit, editions.length);
       }
+    }
+    if (!ready && isDial) {
+      event.currentTarget.style.removeProperty("--peek");
+      event.currentTarget.style.removeProperty("--dial-angle");
     }
     fallbackRailRef.current?.style.setProperty("--position", String(next));
     if (next !== propsRef.current.active) propsRef.current.onSelect(next);
@@ -507,14 +566,28 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       className={`${styles.stage} ${ready ? styles.ready : ""}`}
       aria-hidden="true"
       data-interactive={hasMultipleEditions}
+      data-dial={isDial}
+      data-inspecting={dial?.inspect}
+      onPointerLeave={() => { if (dial?.inspect) aim(0, 0); }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={finishPointer}
       onPointerCancel={finishPointer}
       onLostPointerCapture={finishPointer}
     >
+      {dial && <div className={styles.mechanism} style={{ "--index-angle": `${-activeIndex * 360 / editions.length}deg` } as CSSProperties}>
+        <div className={styles.disc}><i /><i /><i /><i /></div>
+        <div className={styles.needle} />
+      </div>}
       <div className={`${styles.fallback} ${topView ? styles.fallbackTop : ""}`}>
-        <div className={styles.fallbackView}>
+        {dial ? <div key={activeIndex} className={styles.fallbackPlate} data-edition={activeIndex}
+          style={{
+            backgroundImage: editions[activeIndex].image && !dial.back ? `url(${editions[activeIndex].image})` : "none",
+            backgroundColor: dial.back ? "#28282b" : editions[activeIndex].color,
+            "--pitch": `${dial.inspect ? dial.angle.x : topView ? 0 : 27}deg`,
+            "--turn": `${dial.inspect ? dial.angle.y : topView ? 0 : -17}deg`,
+            "--roll": `${dial.inspect ? dial.angle.z : topView ? 0 : -11}deg`,
+          } as CSSProperties} /> : <div className={styles.fallbackView}>
           <div ref={fallbackRailRef} className={styles.fallbackRail} style={{ "--position": activeIndex } as CSSProperties}>
             {editions.map((edition, index) => (
               <div
@@ -525,7 +598,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
               />
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

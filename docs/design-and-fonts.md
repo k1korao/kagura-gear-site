@@ -11,12 +11,12 @@ License: https://github.com/google/fonts/blob/main/ofl/oxanium/OFL.txt
 
 The current KIKORA wordmark is the supplied A variant from `logo矢量图.zip`, including its kunai and chain. Its original vector paths are extracted from the PDF-compatible RGB Illustrator master and used in `KaguraWordmark.tsx`. The black/white foreground adapts to the surface; the original lime and pink offsets are retained. Do not substitute the B variant without the owner’s request. No WALLHACK logo or font file is included.
 
-## Interaction reference
+## Glass interactions
 
 The public WALLHACK explorer was inspected for its behavior: https://wallhack.com/
 Public reference resources: wh-explorer.js, wh-bundle-3d.js and wh-explorer.css, loaded by that page.
 
-Our implementation is original React and Three.js code. It uses generated geometry, original studio textures, local concept artwork, and a white continuous plane. It implements camera travel to selected pads, neighbour picking, a restrained drag peek, and reduced-motion support. No WALLHACK product model, image, shader source or frontend bundle is redistributed.
+The Cover preview uses the original React and Three.js desk scene. Artist Editions instead uses a fixed camera and an indexed rotating stage. A spring brings a single plate to each stop, swapping prints edge-on. Inspection adds tilt, flip and a moving reflection. All geometry, materials and motion are implemented locally. Both viewers support reduced motion and a CSS fallback.
 
 ## Adding products
 

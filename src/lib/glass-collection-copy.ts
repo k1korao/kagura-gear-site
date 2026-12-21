@@ -30,7 +30,7 @@ const zh: typeof en = {
   hubDescription: "专注纯粹形态，收藏画师表达，或把音乐与角色带上桌面。三个系列，各自展开。",
   enter: "进入系列",
   directions: ["形态与专注", "画师与表达", "音乐与标志"],
-  interactions: ["近看形态", "滑动浏览画师系列", "查看封面设计"],
+  interactions: ["近看形态", "进入画师展台", "查看封面设计"],
   allGlass: "全部玻璃鼠标垫系列",
   coverLabel: "COVER 专辑系列 / 一幅作品，一张鼠标垫",
   coverIntro: "从 KIKORA 的字母 K 出发，探索专辑封面与桌面设计。作品仍在开发中。",

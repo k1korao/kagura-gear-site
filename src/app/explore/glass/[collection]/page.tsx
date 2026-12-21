@@ -10,7 +10,7 @@ import { getLocale } from "@/lib/locale-server";
 
 type PageProps = {
   params: Promise<{ collection: string }>;
-  searchParams: Promise<{ art?: string | string[] }>;
+  searchParams: Promise<{ art?: string | string[]; view?: string | string[] }>;
 };
 export const dynamicParams = false;
 export function generateStaticParams() { return glassCollectionIds.map(collection => ({ collection })); }
@@ -35,10 +35,11 @@ export default async function GlassCollectionPage({ params, searchParams }: Page
   const { collection } = await params;
   if (!isGlassCollection(collection)) notFound();
   if (collection === "core") return <CoreGlassExperience />;
-  const { art } = await searchParams;
+  const { art, view } = await searchParams;
   if (collection === "artist") {
     const selected = artistEditions.findIndex(edition => edition.id === art);
-    return <ArtistGlassExperience initialEdition={selected < 0 ? defaultArtistIndex : selected} />;
+    const index = selected < 0 ? defaultArtistIndex : selected;
+    return <ArtistGlassExperience initialEdition={index} startInspect={view === "inspect" && "image" in artistEditions[index]} />;
   }
   const initialEdition = coverEditions.findIndex(edition => edition.id === art);
   return <main className="kagura-collection-page"><AlbumCollection initialEdition={Math.max(0, initialEdition)} /></main>;

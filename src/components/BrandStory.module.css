@@ -427,17 +427,19 @@
 }
 
 .featuredArtist { display: grid; grid-template-columns: 1.18fr 1fr; gap: 7%; background: #121114; color: #f5f5f0; align-items: center; padding: 62px 7%; }
+.featuredArtist > a { cursor: zoom-in; }
+.featuredArtist > a:hover img { outline: 1px solid #b4f528; outline-offset: 5px; }
 .featuredArtist img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .featuredArtist h2 { font: 800 72px/1.1 var(--font-display), sans-serif; margin: 24px 0 12px; }
 .featuredArtist h2 span { color: #ff393a; }
 .featuredArtist p { font-size: 15px; }
 .featuredArtist strong { margin-left: 5px; }
 .featuredArtist .teaser { line-height: 1.8; margin-top: 20px; color: #d6d3d5; max-width: 440px; }
-.featuredArtist div > span { display: inline-flex; gap: 24px; font-weight: 700; font-size: 15px; padding: 14px 20px; margin-top: 34px; background: #b4f528; color: #111214; }
-.featuredArtist:hover div > span { background: #fff; }
+.featuredArtist div > a { display: inline-flex; gap: 24px; font-weight: 700; font-size: 15px; padding: 14px 20px; margin-top: 34px; background: #b4f528; color: #111214; }
+.featuredArtist div > a:hover { background: #fff; }
 @media (max-width: 1100px) { .featuredArtist h2 { font-size: 48px; } }
 @media (max-width: 760px) {
   .featuredArtist { grid-template-columns: 1fr; gap: 24px; padding: 35px 6%; }
   .featuredArtist h2 { font-size: 40px; margin: 14px 0 8px; }
-  .featuredArtist div > span { margin-top: 18px; }
+  .featuredArtist div > a { margin-top: 18px; }
 }

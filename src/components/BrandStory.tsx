@@ -138,16 +138,18 @@ export function BrandStory() {
 
     <div className={styles.marquee} aria-hidden="true" lang={locale === "zh" ? "zh-CN" : "en"}><div className={styles.marqueeTrack}>{[0, 1].map(copyIndex => <span key={copyIndex}>{(locale === "zh" ? MARQUEE_ZH : MARQUEE).map(item => <Fragment key={item}><b>{item}</b><i>✦</i></Fragment>)}</span>)}</div></div>
 
-    <Link className={styles.featuredArtist} href="/explore/glass/artist?art=artist-001">
-      <Image src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
+    <section className={styles.featuredArtist}>
+      <Link href="/explore/glass/artist?art=artist-001&view=inspect">
+        <Image src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
+      </Link>
       <div>
         <p>{navigation.glass} / {navigation.collections[1].label}</p>
         <h2>ARTIST <span>001</span></h2>
         <p>{featuredArtist[locale].credit} <strong lang="zh-CN">{featuredArtist.artist}</strong></p>
         <p className={styles.teaser}>{featuredArtist[locale].teaser}</p>
-        <span>{featuredArtist[locale].action} <span aria-hidden="true">↗</span></span>
+        <Link href="/explore/glass/artist?art=artist-001">{featuredArtist[locale].action} <span aria-hidden="true">↗</span></Link>
       </div>
-    </Link>
+    </section>
 
     <ArtGallery />
 
