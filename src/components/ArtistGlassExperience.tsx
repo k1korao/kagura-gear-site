@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Expand, Plus, RotateCcw, Scan, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Expand, Hand, Move3d, Plus, RotateCcw, Scan, X } from "lucide-react";
 import { artistEditions, featuredArtist, rotatePad } from "@/lib/artist-editions";
 import { navigationCopy } from "@/lib/navigation-copy";
 import { useSearchParams } from "next/navigation";
@@ -184,81 +184,83 @@ export function ArtistGlassExperience() {
       const light = .72 * event.clientX / window.innerWidth + .28 * event.clientY / window.innerHeight;
       event.currentTarget.style.setProperty("--light", `${Math.round(light * 100)}%`);
     }}>
-      <section className={styles.experience} aria-label={text.gallery} onKeyDown={navigateGallery}>
-        <header className={styles.header}>
-          <Link href="/explore/glass" aria-label={text.back}><ArrowLeft size={17} aria-hidden="true" />{navigation.glass}</Link>
-          <div className={styles.modes} role="group" aria-label={text.view}>
-            <button type="button" aria-pressed={mode === "desk"} onClick={() => changeMode("desk")}>{copy.experience.deskView}</button>
-            <button type="button" aria-pressed={mode === "top"} onClick={() => changeMode("top")}>{copy.experience.topView}</button>
-            <button type="button" disabled={!featured} aria-pressed={inspecting} onClick={() => toggleInspect()}><Scan size={16} />{inspecting ? text.putDown : text.inspect}</button>
-          </div>
-        </header>
-        <div className={styles.exhibit} data-inspect={inspecting}>
-          <div className={styles.visual}>
-            <div className={styles.turntable} style={{ "--loading-art": featured ? `url(${edition.image})` : "none" } as CSSProperties}>
-              <div className={styles.canvasArea} ref={viewer} role="group" tabIndex={0}
-                aria-label={`${selectedTitle} / ${featured ? art.note : text.empty} / ${featured ? inspecting ? text.putDown : text.pickUp : text.swipe}`}
-                aria-describedby={inspecting ? `${id}-instructions` : undefined} onKeyDown={handleKey}>
-                <GlassExplorer editions={artistEditions} active={active} topView={mode === "top"} onSelect={selectEdition}
-                  dial={{ inspect: inspecting, back: inspecting && face === "back", angle, rotate: setAngle, toggle: () => toggleInspect(false) }} />
-              </div>
-              {featured && <button className={styles.expand} type="button" title={art.original} aria-label={art.original} onClick={() => artwork.current?.showModal()}>
-                <Expand size={19} aria-hidden="true" />
-              </button>}
-            </div>
-            <div className={styles.chooser} role="group" aria-label={text.gallery}>
-              <button type="button" className={styles.arrow} title={text.previousPad} aria-label={text.previousPad} disabled={active === 0} onClick={() => selectEdition(active - 1)}><ArrowLeft aria-hidden="true" /></button>
-              <span className={styles.counter}>{number} / {String(artistEditions.length).padStart(2, "0")}</span>
-              {artistEditions.map((item, index) => (
-                <button type="button" key={item.id} className={styles.thumb} title={"image" in item ? item[locale].name : `${text.empty} 00${index + 1}`}
-                  aria-label={"image" in item ? item[locale].name : `${text.empty} 00${index + 1}`} aria-pressed={index === active} onClick={() => index === active && featured ? toggleInspect() : selectEdition(index)}>
-                  {"image" in item ? <Image src={item.image} alt="" priority unoptimized fill draggable={false} /> : <span className={styles.blank} />}
-                </button>
-              ))}
-              <button type="button" className={styles.arrow} title={text.nextPad} aria-label={text.nextPad} disabled={active === artistEditions.length - 1} onClick={() => selectEdition(active + 1)}><ArrowRight aria-hidden="true" /></button>
-            </div>
-          </div>
-          <div className={styles.deck}>
-            <div aria-live="polite" aria-atomic="true">
-              <div key={number} className={styles.current}>
-                <p className={styles.eyebrow}>{text.series} <span>/</span> {navigation.glass}</p>
-                <h1>{selectedTitle}</h1>
-                {featured && <>
-                  <p className={styles.credit}>{art.credit} <b lang="zh-CN">{featuredArtist.artist}</b></p>
-                  <p className={styles.tagline}>{text.tagline}</p>
-                  <div className={styles.meta}><span>{copy.experience.unavailable}</span><span>490 × 420 mm</span></div>
-                </>}
-              </div>
-            </div>
-            {featured ? <>
-              <button type="button" ref={storyTrigger} className={styles.more} aria-haspopup="dialog" onClick={openDetails}>
-                {text.details}<Plus size={18} aria-hidden="true" />
-              </button>
-              <ProductActions className={styles.release} label={text.updates} edition="artist" />
-            </> : <button type="button" className={styles.more} onClick={() => selectEdition(0)}><ArrowLeft size={16} aria-hidden="true" />Artist 001</button>}
-          </div>
-          {inspecting && featured && (
-            <div className={styles.inspection}>
-              <p id={`${id}-instructions`} className={styles.srOnly}>{text.keyboard}</p>
-              <div className={styles.faceControls}>
-                <div role="group" aria-label={text.side}>
-                  <button type="button" aria-pressed={face === "front"} onClick={() => setFace("front")}>{text.front}</button>
-                  <button type="button" aria-pressed={face === "back"} onClick={() => setFace("back")}>{text.underside}</button>
-                </div>
-                <p id={`${id}-base-note`} hidden={face !== "back"}>{text.baseNote}</p>
-              </div>
-              <div className={styles.controls}>
-                <div className={styles.presets} role="group" aria-label={text.view}>{text.views.map((label, index) => <button type="button" key={label} aria-pressed={view === index} onClick={() => selectView(index)}><span>0{index + 1}</span>{label}</button>)}</div>
-                <div className={styles.sliders}>
-                  <label htmlFor={`${id}-tilt`}><span>{text.tilt}<output>{Math.round(angle.x)}°</output></span><input id={`${id}-tilt`} type="range" min="-45" max="76" value={Math.round(angle.x)} onChange={event => setAngle(previous => ({ ...previous, x: Number(event.target.value) }))} /></label>
-                  <label htmlFor={`${id}-turn`}><span>{text.turn}<output>{Math.round(angle.y)}°</output></span><input id={`${id}-turn`} type="range" min="-52" max="52" value={Math.round(angle.y)} onChange={event => setAngle(previous => ({ ...previous, y: Number(event.target.value) }))} /></label>
-                  <button type="button" className={styles.reset} onClick={() => setAngle(presets[view])}><RotateCcw size={16} />{text.reset}</button>
-                </div>
-              </div>
-            </div>
-          )}
+      <div className={styles.topline}>
+        <Link href="/explore/glass">↖ {text.back}</Link>
+        <span>KIKORA / 490 × 420</span>
+      </div>
+      <header className={styles.header}>
+        <h1 lang="en">ARTIST<span>.</span></h1>
+        <p>{text.label}</p>
+        <div className={styles.modes} role="group" aria-label={text.view}>
+          <button type="button" aria-pressed={mode === "desk"} onClick={() => changeMode("desk")}>{copy.experience.deskView}</button>
+          <button type="button" aria-pressed={mode === "top"} onClick={() => changeMode("top")}>{copy.experience.topView}</button>
+          <button type="button" disabled={!featured} aria-pressed={inspecting} onClick={() => toggleInspect()}><Scan size={16} aria-hidden="true" />{text.inspect}</button>
         </div>
+      </header>
+
+      <section className={styles.experience} aria-label={text.gallery} onKeyDown={navigateGallery}>
+        <div className={styles.turntable} style={{ "--loading-art": featured ? `url(${edition.image})` : "none" } as CSSProperties}>
+          <div className={styles.canvasArea} ref={viewer} role="group" tabIndex={0}
+            aria-label={`${text.viewer} / ${selectedTitle} / ${featured ? inspecting ? text.putDown : text.pickUp : text.swipe}`}
+            aria-describedby={inspecting ? `${id}-instructions` : undefined} onKeyDown={handleKey}>
+            <GlassExplorer editions={artistEditions} active={active} topView={mode === "top"} onSelect={selectEdition}
+              dial={{ inspect: inspecting, back: inspecting && face === "back", angle, rotate: setAngle, toggle: () => toggleInspect(false) }} />
+          </div>
+          {featured && <button type="button" className={styles.pickUp} onClick={() => toggleInspect()}>
+            {inspecting ? <Move3d size={16} /> : <Hand size={16} />}
+            {inspecting ? text.putDown : text.pickUp}
+          </button>}
+        </div>
+        {inspecting && featured && (
+          <div className={styles.inspection}>
+            <p id={`${id}-instructions`} className={styles.srOnly}>{text.keyboard}</p>
+            <div className={styles.faceControls}>
+              <div role="group" aria-label={text.side}>
+                <button type="button" aria-pressed={face === "front"} onClick={() => setFace("front")}>{text.front}</button>
+                <button type="button" aria-pressed={face === "back"} onClick={() => setFace("back")}>{text.underside}</button>
+              </div>
+              <p id={`${id}-base-note`} hidden={face !== "back"}>{text.baseNote}</p>
+            </div>
+            <div className={styles.controls}>
+              <div className={styles.presets} role="group" aria-label={text.view}>{text.views.map((label, index) => <button type="button" key={label} aria-pressed={view === index} onClick={() => selectView(index)}><span>0{index + 1}</span>{label}</button>)}</div>
+              <div className={styles.sliders}>
+                <label htmlFor={`${id}-tilt`}><span>{text.tilt}<output>{Math.round(angle.x)}°</output></span><input id={`${id}-tilt`} type="range" min="-45" max="76" value={Math.round(angle.x)} onChange={event => setAngle(previous => ({ ...previous, x: Number(event.target.value) }))} /></label>
+                <label htmlFor={`${id}-turn`}><span>{text.turn}<output>{Math.round(angle.y)}°</output></span><input id={`${id}-turn`} type="range" min="-52" max="52" value={Math.round(angle.y)} onChange={event => setAngle(previous => ({ ...previous, y: Number(event.target.value) }))} /></label>
+                <button type="button" className={styles.reset} onClick={() => setAngle(presets[view])}>{text.reset} <RotateCcw size={15} aria-hidden="true" /></button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className={styles.deck}>
+          <div className={styles.current} aria-live="polite" aria-atomic="true">
+            <span className={styles.counter}>{number} / {String(artistEditions.length).padStart(2, "0")}</span>
+            <h2>{selectedTitle}</h2>
+            {featured && <span className={styles.swatches} aria-hidden="true">{edition.palette.map(color => <i key={color} style={{ background: color }} />)}</span>}
+            {featured && <p className={styles.credit}>{art.credit} <b lang="zh-CN">{featuredArtist.artist}</b></p>}
+          </div>
+          <div className={styles.chooser} role="group" aria-label={text.gallery}>
+            <button type="button" className={styles.arrow} title={text.previousPad} aria-label={text.previousPad} disabled={active === 0} onClick={() => selectEdition(active - 1)}><ArrowLeft aria-hidden="true" /></button>
+            {artistEditions.map((item, index) => (
+              <button type="button" key={item.id} className={styles.thumb} title={"image" in item ? item[locale].name : `${text.empty} 00${index + 1}`}
+                aria-label={"image" in item ? item[locale].name : `${text.empty} 00${index + 1}`} aria-pressed={index === active} onClick={() => index === active && featured ? toggleInspect() : selectEdition(index)}>
+                {"image" in item ? <Image src={item.image} alt="" priority unoptimized fill draggable={false} /> : <span className={styles.blank} />}
+              </button>
+            ))}
+            <button type="button" className={styles.arrow} title={text.nextPad} aria-label={text.nextPad} disabled={active === artistEditions.length - 1} onClick={() => selectEdition(active + 1)}><ArrowRight aria-hidden="true" /></button>
+          </div>
+          {featured ? (
+            <button className={styles.expand} type="button" onClick={() => artwork.current?.showModal()}>
+              <Expand size={17} aria-hidden="true" />{featuredArtist[locale].original}
+            </button>
+          ) : <button type="button" className={styles.expand} onClick={() => selectEdition(0)}><ArrowLeft size={16} aria-hidden="true" />Artist 001</button>}
+        </div>
+        {featured && <div className={styles.caption}>
+          <p>{art.note}</p>
+          <p>{text.concept}</p>
+        </div>}
       </section>
+
       {featured && <>
         <dialog ref={artwork} className={styles.lightbox} aria-label={featuredArtist[locale].original}
           onClick={event => { if (event.target === event.currentTarget) artwork.current?.close(); }}>
@@ -266,10 +268,30 @@ export function ArtistGlassExperience() {
             <p>ARTIST 001 / {featuredArtist[locale].credit} <b lang="zh-CN">{featuredArtist.artist}</b></p>
             <button type="button" aria-label={copy.details.close} title={copy.details.close} onClick={() => artwork.current?.close()}><X /></button>
           </div>
-          <Image loading="lazy" src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
+          <Image src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
         </dialog>
 
-        <dialog ref={story} className={styles.story} aria-label={text.details}
+        <section className={styles.gallery} aria-label={text.title}>
+          <div className={styles.statement}>
+            <h2>{text.title}</h2>
+            <div>
+              <p>{text.intro}</p>
+              <ProductActions className={styles.release} label={text.updates} edition="artist" />
+            </div>
+          </div>
+          <div className={styles.story}>
+            <div className={styles.storyIntro}>
+              <span>{text.scroll}</span>
+              <button type="button" ref={storyTrigger} className={styles.more} aria-haspopup="dialog" onClick={openDetails}>
+                {text.details}<Plus size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <article className={styles.chapter}><span className={styles.chapterNumber}>01</span><p className={styles.eyebrow}>{text.firstLabel}</p><h2>{text.firstTitle.split("\n").map(line => <span key={line}>{line}</span>)}</h2><p className={styles.body}>{text.firstBody}</p><span className={styles.rule} aria-hidden="true" /></article>
+            <article className={styles.chapter}><span className={styles.chapterNumber}>02</span><p className={styles.eyebrow}>{text.secondLabel}</p><h2>{text.secondTitle.split("\n").map(line => <span key={line}>{line}</span>)}</h2><p className={styles.body}>{text.secondBody}</p><dl className={styles.dimension}><dt>{text.dimension}</dt><dd>490 × 420 mm</dd></dl><p className={styles.specNote}>{text.specNote}</p></article>
+          </div>
+        </section>
+
+        <dialog ref={story} className={styles.detailsDialog} aria-label={text.details}
           onCancel={event => { event.preventDefault(); closeDetails(); }}>
           <div className={styles.sheet}>
             <header><span>KIKORA / ARTIST 001</span><button type="button" onClick={closeDetails} aria-label={copy.details.close} title={copy.details.close}><X size={22} /></button></header>

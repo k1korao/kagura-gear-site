@@ -2,13 +2,13 @@
   --px: 0; --py: 0;
   --ink: #08090a; --hot: #b4f528;
   position: absolute;
-  inset: 150px 0 0;
+  inset: 136px 0 0;
   touch-action: pan-y;
 }
 
 /* Glass pad */
 /* Every KIKORA glass pad is 490 × 420 mm (7:6) */
-.padWrap { position: absolute; right: 0; top: 4%; width: 90%; aspect-ratio: 49 / 42; perspective: 1400px; }
+.padWrap { position: absolute; right: -1%; top: 0; width: min(83%, 650px); aspect-ratio: 49 / 42; perspective: 1400px; }
 .pad {
   --lx: 70%; --ly: 30%;
   position: absolute;
@@ -28,6 +28,9 @@
   transform-style: preserve-3d;
   transition: transform .35s cubic-bezier(.2, .7, .2, 1);
 }
+.pad[data-tone=artist] { background: #18191b; border-color: #dce4e9; }
+.print, .print img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pad .print:focus-visible { outline: 3px solid var(--hot); outline-offset: -6px; border-radius: inherit; }
 .pad[data-tone=black] {
   border-color: #5b5b5b;
   background: #141414;
@@ -68,13 +71,13 @@
 @keyframes bob { 50% { translate: 0 -8px; } }
 
 /* Brand play keyboard */
-.finishSwitch { position: absolute; z-index: 2; right: 0; top: 0; display: flex; align-items: center; gap: 7px; padding: 9px 11px; color: #d4d4d8; background: #15161ae8; border: 1px solid #ffffff30; border-radius: 5px; font: 550 12px var(--studio-sans); min-height: 44px; cursor: pointer; }
+.finishSwitch { position: absolute; z-index: 2; right: 0; top: -16px; display: flex; align-items: center; gap: 7px; padding: 9px 11px; color: #d4d4d8; background: #15161ae8; border: 1px solid #ffffff30; border-radius: 5px; font: 550 12px var(--studio-sans); min-height: 44px; cursor: pointer; }
 .finishSwitch i { width: 10px; height: 10px; border: 1px solid #ffffff90; border-radius: 50%; background: #fff; }
 .finishSwitch i[data-tone=black] { background: #141414; }
-.finishSwitch b { font-size: 14px; font-weight: 400; }
+.finishSwitch i[data-tone=artist] { background: linear-gradient(120deg, #f6f6f6 38%, #16181a 40% 60%, #e40914 61%); }
 .keys {
-  position: absolute; left: 0; bottom: 0; z-index: 3; scroll-margin-top: clamp(96px, calc(50svh - 130px), 335px);
-  display: grid; gap: 12px; width: min(100%, 478px); padding: 12px 20px 16px;
+  position: absolute; left: -7%; bottom: 0; z-index: 3; scroll-margin-top: clamp(96px, calc(50svh - 130px), 335px);
+  display: grid; gap: 8px; width: min(100%, clamp(328px, 61%, 394px)); padding: 6px 16px 10px;
   background: #15161a; color: #fafbfd; border-radius: 8px; border: 1px solid #ffffff38;
   box-shadow: 0 26px 46px #0004; transform: rotate(-2deg);
 }
@@ -114,17 +117,22 @@
 .ticketActions button { border: 1px solid #ffffff42; border-radius: 4px; }
 .copyButton { flex: 1; font-size: 15px; font-weight: 600; background: #f2f3f5; color: #15161a; }
 @keyframes reveal { from { transform: translateY(6px); background-position: 100% 0; } }
+@media (min-width: 901px) and (max-width: 1080px) {
+  .keys { left: 0; }
+  .token { width: 70px; }
+}
 @media (max-width: 900px) {
-  .keys, .keys:focus-within { padding: 8px 12px 12px; gap: 10px; transform: none; }
+  .keys, .keys:focus-within { left: 0; padding: 6px 12px 10px; gap: 7px; transform: none; }
+  .token { display: none; }
   .row { gap: 5px; }
   .keys .key { min-width: 0; min-height: 56px; border-radius: 6px; }
   .ticket code { font-size: 18px; }
 }
 @media (max-width: 760px) {
   .deck { inset: 140px 0 0; }
-  .padWrap { right: 2%; top: 4%; width: 96%; }
-  .token { display: none; }
-  .keys { left: 50%; translate: -50% 0; scroll-margin-top: clamp(86px, 25svh, 240px); }
+  .padWrap { right: 4%; top: 2%; width: 92%; }
+  .finishSwitch { top: -14px; }
+  .keys { width: min(100%, 425px); left: 50%; translate: -50% 0; scroll-margin-top: clamp(86px, 25svh, 240px); }
 }
 @media (max-width: 360px) {
   .keys { scroll-margin-top: 96px; }

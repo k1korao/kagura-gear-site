@@ -18,7 +18,7 @@ The default development address is `http://localhost:3000`.
 
 ## Current pages and interactions
 
-- `/` and `/shrine`: brand story, original logo keycaps, local KIKORA PLAY coupon preview and black/white glass preview.
+- `/` and `/shrine`: brand story, original logo keycaps, local KIKORA PLAY coupon preview and Artist 001 glass preview with white and black alternatives.
 - `/explore/glass`: Core and Artist glass mousepads. The retired Cover URL redirects to the glass index.
 - `/explore/keycaps` and its collection pages: keycap concepts.
 - `/about`, `/faq` and `/contact`: brand information and enquiries.

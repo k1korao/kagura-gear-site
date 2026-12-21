@@ -106,7 +106,7 @@
 }
 .stage[data-dial=true] .fallback { display: grid; place-items: center; }
 .fallbackPlate {
-  width: min(82cqw, 87cqh);
+  width: min(74cqw, 80cqh);
   aspect-ratio: 49 / 42;
   background-size: contain;
   background-position: center;

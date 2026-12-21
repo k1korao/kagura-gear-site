@@ -584,9 +584,9 @@ export function GlassExplorer({ active, topView, onSelect, editions, dial }: Gla
           style={{
             backgroundImage: editions[activeIndex].image && !dial.back ? `url(${editions[activeIndex].image})` : "none",
             backgroundColor: dial.back ? "#28282b" : editions[activeIndex].color,
-            "--pitch": `${dial.inspect ? dial.angle.x : topView ? 0 : 17}deg`,
-            "--turn": `${dial.inspect ? dial.angle.y : topView ? 0 : -10}deg`,
-            "--roll": `${dial.inspect ? dial.angle.z : topView ? 0 : -7}deg`,
+            "--pitch": `${dial.inspect ? dial.angle.x : topView ? 0 : 27}deg`,
+            "--turn": `${dial.inspect ? dial.angle.y : topView ? 0 : -17}deg`,
+            "--roll": `${dial.inspect ? dial.angle.z : topView ? 0 : -11}deg`,
           } as CSSProperties} /> : <div className={styles.fallbackView}>
           <div ref={fallbackRailRef} className={styles.fallbackRail} style={{ "--position": activeIndex } as CSSProperties}>
             {editions.map((edition, index) => (

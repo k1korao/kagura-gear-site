@@ -47,7 +47,7 @@ export function Navbar() {
   function closeMenus() { setMenuOpen(false); closeCategory(); }
 
   return (
-    <header ref={headerRef} className={styles.header} data-explore={premium} onKeyDown={(event) => {
+    <header ref={headerRef} className={styles.header} data-explore={pathname.startsWith("/explore/") && pathname !== "/explore/glass/artist"} onKeyDown={(event) => {
       if (event.key !== "Escape") return;
       if (menuOpen) { event.preventDefault(); closeMenus(); menuTrigger.current?.focus(); }
       else if (openCategory) { event.preventDefault(); closeCategory(); categoryTriggers.current[openCategory]?.focus(); }

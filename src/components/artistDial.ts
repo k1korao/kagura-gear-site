@@ -91,9 +91,9 @@ export function createArtistDial(pads: THREE.Group[], initial: number) {
     const follow = (v: number, next: number) => THREE.MathUtils.lerp(v, next, mix);
     const targetLift = inspect ? 1 : 0;
     const targetFlip = inspect && back ? Math.PI : 0;
-    const tilt = inspect ? angle.x : top ? 0 : 17;
-    const yaw = inspect ? angle.y : top ? 0 : -10;
-    const bank = inspect ? angle.z : top ? 0 : -7;
+    const tilt = inspect ? angle.x : top ? 0 : 27;
+    const yaw = inspect ? angle.y : top ? 0 : -17;
+    const bank = inspect ? angle.z : top ? 0 : -11;
     if (!inspect || reduced) target.set(0, 0);
     aim.lerp(target, mix);
     lift = follow(lift, targetLift);
@@ -113,7 +113,7 @@ export function createArtistDial(pads: THREE.Group[], initial: number) {
     pivot.scale.setScalar((1 - .15 * energy) * (1 + lift * .075));
     const vertical = 2 * Math.tan(radians(camera.fov / 2));
     // Keep the nearest corner clear of the viewport, even at combined tilt and yaw.
-    let distance = Math.max(5.35, 5.78 / camera.aspect) / vertical;
+    let distance = Math.max(5.78, 6.31 / camera.aspect) / vertical;
     pivot.updateMatrix();
     for (const x of [-half.x, half.x]) {
       for (const y of [-half.z, half.z]) {

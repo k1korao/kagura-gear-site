@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import "@fontsource-variable/tektur/standard.css";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/LocaleProvider";
 import { brandCopy } from "@/lib/brand-copy";
@@ -14,11 +15,35 @@ import { featuredArtist } from "@/lib/artist-editions";
 import { ArtGallery } from "./ArtGallery";
 import { MonochromePadSurface } from "./MonochromePadSurface";
 
+const MARQUEE_ZH = ["玻璃鼠标垫", "490 × 420 MM", "金属键帽", "画师系列", "收藏你的世界"];
+const MARQUEE = ["GLASS MOUSEPADS", "490 × 420 MM", "METAL KEYCAPS", "ARTIST EDITIONS", "COLLECT YOUR WORLD"];
+
 const DECK_COPY = {
   en: { pad: "KIKORA glass mousepad in white or black: move your pointer to explore the glass finish", keys: "Interactive KIKORA logo keyboard" },
   zh: { pad: "KIKORA 黑白玻璃鼠标垫，移动指针查看表面光泽", keys: "KIKORA 互动字标键盘" },
   ja: { pad: "ホワイトとブラックの KIKORA ガラスマウスパッド：ポインターを動かしてガラスの質感をご覧ください", keys: "KIKORA ロゴで遊べるキーボード" },
 } as const;
+
+const GLYPHS = "!<>-_\\/[]{}=+*^?#01";
+
+/** Decodes from random glyphs into the final word, then hands off to the CSS glitch layers. */
+function Glitch({ text, className = "" }: { text: string; className?: string }) {
+  const [shown, setShown] = useState(text);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const start = performance.now();
+    function tick(now: number) {
+      const progress = Math.min(1, (now - start) / 900);
+      const settled = Math.floor(progress * text.length);
+      setShown(text.split("").map((char, index) => index < settled || char === " " ? char : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join(""));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [text]);
+  return <span className={`${styles.glitch} ${className}`} data-text={shown} aria-hidden="true">{shown}</span>;
+}
 
 function Lines({ lines }: { lines: string[] }) {
   return lines.map((line, index) => <Fragment key={`${index}-${line}`}>{index > 0 && <br />}{line}</Fragment>);
@@ -47,6 +72,7 @@ export function BrandStory() {
       const headerHeight = window.innerWidth <= 760 ? 68 : 76;
       const progress = Math.max(0, Math.min(1, (headerHeight - bounds.top) / Math.max(1, bounds.height - window.innerHeight + headerHeight)));
       root.current.style.setProperty("--story-progress", String(progress));
+      root.current.style.setProperty("--intro-progress", String(Math.min(1, window.scrollY / window.innerHeight)));
       setReduced(media.matches);
       setChapter(Math.min(2, Math.floor(progress * 3)));
     }
@@ -56,6 +82,23 @@ export function BrandStory() {
     window.addEventListener("resize", schedule);
     media.addEventListener("change", schedule);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); media.removeEventListener("change", schedule); };
+  }, []);
+
+  useEffect(() => {
+    const intro = root.current?.querySelector<HTMLElement>("[data-hero]");
+    if (!intro || !window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    let frame = 0;
+    function move(event: PointerEvent) {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const bounds = intro!.getBoundingClientRect();
+        intro!.style.setProperty("--mx", ((event.clientX - bounds.left) / bounds.width - .5).toFixed(3));
+        intro!.style.setProperty("--my", ((event.clientY - bounds.top) / bounds.height - .5).toFixed(3));
+      });
+    }
+    intro.addEventListener("pointermove", move);
+    return () => { cancelAnimationFrame(frame); intro.removeEventListener("pointermove", move); };
   }, []);
 
   function selectChapter(index: number) {
@@ -72,31 +115,38 @@ export function BrandStory() {
   }
 
   return <div ref={root} className={styles.root} lang={copy.lang}>
-    <section className={styles.featuredArtist} aria-labelledby="brand-title">
-      <Link className={styles.print} href="/explore/glass/artist?art=artist-001&view=inspect">
-        <Image src={featuredArtist.image} alt={featuredArtist[locale].note} width={1435} height={1230} priority unoptimized />
-      </Link>
-      <div className={styles.caption}>
-        <p className={styles.series}>KIKORA / {navigation.glass}</p>
-        <h1 id="brand-title" lang="en">{featuredArtist[locale].name}</h1>
-        <p>{featuredArtist[locale].credit} <strong lang="zh-CN">{featuredArtist.artist}</strong></p>
-        <p className={styles.teaser}>{featuredArtist[locale].teaser}</p>
-        <Link className={styles.enter} href="/explore/glass/artist?art=artist-001">{featuredArtist[locale].action} <span aria-hidden="true">↗</span></Link>
-        <Link className={styles.playLink} href="#kikora-play">KIKORA PLAY <span aria-hidden="true">↓</span></Link>
-      </div>
-    </section>
-
-    <section className={styles.intro}>
+    <section className={styles.intro} aria-labelledby="brand-title" data-hero>
+      <div className={styles.introTop}><span>{hero.topline}</span><span>{hero.stamp}</span></div>
       <div className={styles.heroGrid}>
         <div className={styles.heroCopy}>
+          <p className={styles.eyebrow}>{hero.eyebrow}</p>
+          <h1 id="brand-title" lang="en" aria-label="Break the screen."><Glitch text="BREAK" /><br /><Glitch text="THE" className={styles.outline} /><br /><Glitch text="SCREEN." className={styles.hot} /></h1>
           <h2><Lines lines={hero.title} /></h2>
           <p className={styles.heroDescription}><Lines lines={hero.description} /></p>
           <div className={styles.heroActions}><a href="#manifesto">{hero.storyAction} <span aria-hidden="true">↘</span></a><a href="#creators">{hero.creatorAction} <span aria-hidden="true">↗</span></a></div>
         </div>
         <div className={styles.heroCollage}>
-          <div className={styles.heroSignature}><Image src="/brand/kikora-wordmark-dark.svg" alt="KIKORA" width={900} height={340} /></div>
+          <div className={styles.heroSignature}><Image src="/brand/kikora-wordmark-dark.svg" alt="KIKORA" width={900} height={340} priority /></div>
+          <div className={styles.collageGrid} aria-hidden="true" />
+          <span className={styles.collageCoordinates}>{hero.coordinates}</span>
           <HeroDeck padLabel={DECK_COPY[locale].pad} keysLabel={DECK_COPY[locale].keys} />
         </div>
+      </div>
+      <div className={styles.introBottom}><a href="#manifesto">{hero.storyStart} <span aria-hidden="true">↓</span></a><p>{hero.disclaimer}</p><span>{hero.bottomLine}</span></div>
+    </section>
+
+    <div className={styles.marquee} aria-hidden="true" lang={locale === "zh" ? "zh-CN" : "en"}><div className={styles.marqueeTrack}>{[0, 1].map(copyIndex => <span key={copyIndex}>{(locale === "zh" ? MARQUEE_ZH : MARQUEE).map(item => <Fragment key={item}><b>{item}</b><i>✦</i></Fragment>)}</span>)}</div></div>
+
+    <section className={styles.featuredArtist}>
+      <Link href="/explore/glass/artist?art=artist-001&view=inspect">
+        <Image src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
+      </Link>
+      <div>
+        <p>{navigation.glass} / {navigation.collections[1].label}</p>
+        <h2>ARTIST <span>001</span></h2>
+        <p>{featuredArtist[locale].credit} <strong lang="zh-CN">{featuredArtist.artist}</strong></p>
+        <p className={styles.teaser}>{featuredArtist[locale].teaser}</p>
+        <Link href="/explore/glass/artist?art=artist-001">{featuredArtist[locale].action} <span aria-hidden="true">↗</span></Link>
       </div>
     </section>
 
