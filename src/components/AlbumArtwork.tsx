@@ -6,6 +6,7 @@ import styles from "./AlbumArtwork.module.css";
 
 const ALT = {
   en: "KIKORA Cover study with the original lime K and kunai emblem on purple",
+  zh: "紫色背景上带有荧光绿 K 字母和苦无标志的 KIKORA 封面概念图",
   ja: "パープルを背景に、ライム色の K とクナイのオリジナルロゴを配した KIKORA Cover コンセプト",
 };
 

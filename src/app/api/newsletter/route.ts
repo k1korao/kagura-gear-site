@@ -157,6 +157,7 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
     );
   }
 
+  const language = { en: "英语", ja: "日语", zh: "中文" }[locale];
   const customerText = buildCustomerText(email, locale);
   const customerHtml = buildCustomerHtml(email, locale);
   const subscribedAt = new Date();
@@ -195,7 +196,7 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
       "网站收到一条新订阅。", "",
       `订阅邮箱：${email}`,
       `订阅时间：${subscribedAtShanghai}（北京时间，UTC+08:00）`,
-      `网站语言：${locale === "ja" ? "日语" : "英语"}`,
+      `网站语言：${language}`,
       `来源：${absoluteUrl("/")}`,
       "", "订阅者已同意接收更新，欢迎邮件已发送。",
     ].join("\n"),
@@ -204,7 +205,7 @@ async function handlePost(request: Request, json: ReturnType<typeof mailCors>["j
         <h2>KIKORA 新订阅通知</h2>
         <p><strong>订阅邮箱：</strong>${escapeHtml(email)}</p>
         <p><strong>订阅时间：</strong>${escapeHtml(subscribedAtShanghai)}（北京时间，UTC+08:00）</p>
-        <p><strong>网站语言：</strong>${locale === "ja" ? "日语" : "英语"}</p>
+        <p><strong>网站语言：</strong>${language}</p>
         <p><strong>来源：</strong>${escapeHtml(absoluteUrl("/"))}</p>
         <p>订阅者已同意接收更新，欢迎邮件已发送。</p>
       </div>

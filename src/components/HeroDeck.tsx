@@ -14,6 +14,11 @@ const COPY = {
     play: (key: string) => `Play ${key}`, explore: "EXPLORE", idle: "A little play. A world of ideas.",
     finish: "GLASS FINISH",
   },
+  zh: {
+    label: "KIKORA 互动键盘", prompt: "敲一敲键帽", display: "输入的文字", clear: "清空文字",
+    play: (key: string) => `按下 ${key} 键`, explore: "探索系列", idle: "敲出你的灵感。",
+    finish: "玻璃配色",
+  },
   ja: {
     label: "KIKORA PLAY", prompt: "キーを押してみよう", display: "入力した文字", clear: "文字を消去",
     play: (key: string) => `${key} キーで遊ぶ`, explore: "コレクションを見る", idle: "遊び心から、アイデアが広がる。",
@@ -32,8 +37,8 @@ export function HeroDeck({ padLabel, keysLabel }: { padLabel: string; keysLabel:
   const [lettering, setLettering] = useState("");
   const [tone, setTone] = useState<"white" | "black">("white");
   const isBlack = tone === "black";
-  const finish = locale === "ja" ? (isBlack ? "ブラック" : "ホワイト") : (isBlack ? "Black" : "White");
-  const switchLabel = locale === "ja"
+  const finish = locale === "zh" ? (isBlack ? "黑色" : "白色") : locale === "ja" ? (isBlack ? "ブラック" : "ホワイト") : (isBlack ? "Black" : "White");
+  const switchLabel = locale === "zh" ? `切换到${isBlack ? "白色" : "黑色"}玻璃垫` : locale === "ja"
     ? `${isBlack ? "ホワイト" : "ブラック"}のガラスパッドに切り替え`
     : `Switch to ${isBlack ? "white" : "black"} glass`;
 

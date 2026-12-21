@@ -690,3 +690,11 @@ body:has(.kagura-collection-page) ::selection { background:var(--brand-lime); co
 
 .album-art-dwolf .album-art-title,.album-art-vyron .album-art-title,.album-art-hackclaw .album-art-title{color:#f3f5ff;font-size:11.8cqw;text-shadow:0 1px 10px #10152035}
 .album-art-seer .album-art-title{font-size:11.8cqw}
+
+html:lang(zh) body {
+  font-family: "Oxanium", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+html:lang(zh) :is(h1, h2, h3, p, button, a, label, span, b):lang(zh) {
+  letter-spacing: 0;
+  line-break: strict;
+}

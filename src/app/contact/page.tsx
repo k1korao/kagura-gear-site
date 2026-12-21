@@ -1,3 +1,4 @@
+import { QQGroup } from "@/components/QQGroup";
 import { ContactForm } from "@/components/ContactForm";
 import styles from "@/components/SupportPages.module.css";
 import { getLocale } from "@/lib/locale-server";
@@ -23,6 +24,7 @@ export default async function ContactPage() {
         <h2>{copy.inboxTitle}</h2>
         <p>{copy.inboxCopy}</p>
         <a className={styles.emailLink} href={supportMailto(copy.mailSubject, copy.mailBody)}>{siteConfig.supportEmail}</a>
+        <QQGroup />
         {copy.topics.map(topic => <div className={styles.topic} key={topic.title}><h3>{topic.title}</h3><p>{topic.copy}</p></div>)}
         <p className={styles.status}>{copy.status}</p>
       </aside>

@@ -6,7 +6,9 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import styles from "./GlassExplorer.module.css";
 import { coverEditions } from "@/lib/product-copy";
 
+type GlassPrint = { id: string; color: string; image?: string };
 type GlassExplorerProps = {
+  editions?: readonly GlassPrint[];
   active: number;
   topView: boolean;
   onSelect: (index: number) => void;
@@ -23,6 +25,9 @@ type DragState = {
   start: number;
   position: number;
   step: number;
+  lastX: number;
+  lastTime: number;
+  velocity: number;
   fallbackIndex: number | undefined;
   intent: "pending" | "horizontal" | "vertical";
 };
@@ -30,10 +35,8 @@ type DragState = {
 const WIDTH = 4.9;
 const DEPTH = 4.2;
 const SPACING = 5.85;
-const COVER_EMBLEM = "/brand/kikora-cover-mark.svg";
-const hasMultipleEditions = coverEditions.length > 1;
-const clampPosition = (position: number) => Math.max(0, Math.min(coverEditions.length - 1, position));
-const clampIndex = (index: number) => Math.round(clampPosition(index));
+const coverPrints = coverEditions.map(edition => ({ ...edition, image: "/brand/kikora-cover-mark.svg" }));
+const clampPosition = (position: number, count: number) => Math.max(0, Math.min(count - 1, position));
 
 function outline(width: number, height: number, radius: number) {
   const shape = new THREE.Shape();
@@ -51,16 +54,15 @@ function outline(width: number, height: number, radius: number) {
   return shape;
 }
 
-function printCanvas(edition: number, image?: HTMLImageElement) {
+function printCanvas(edition: GlassPrint, image?: HTMLImageElement) {
   const canvas = document.createElement("canvas");
-  canvas.width = 1400;
-  canvas.height = 1200;
+  canvas.width = image ? 1400 : 1;
+  canvas.height = image ? 1200 : 1;
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   const w = canvas.width;
   const h = canvas.height;
-  const cover = coverEditions[edition] ?? coverEditions[0];
-  ctx.fillStyle = cover.color;
+  ctx.fillStyle = edition.color;
   ctx.fillRect(0, 0, w, h);
   if (image) {
     const scale = Math.min(w / image.naturalWidth, h / image.naturalHeight);
@@ -72,11 +74,13 @@ function printCanvas(edition: number, image?: HTMLImageElement) {
 }
 
 /** A visual product stage. Navigation and product descriptions live in the parent. */
-export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps) {
+export function GlassExplorer({ active, topView, onSelect, editions = coverPrints }: GlassExplorerProps) {
+  const hasMultipleEditions = editions.length > 1;
+  const activeIndex = Math.round(clampPosition(active, editions.length));
   const hostRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<SceneControls | null>(null);
-  const propsRef = useRef({ active, topView, onSelect });
-  propsRef.current = { active, topView, onSelect };
+  const propsRef = useRef({ active: activeIndex, topView, onSelect });
+  propsRef.current = { active: activeIndex, topView, onSelect };
   const dragRef = useRef<DragState | null>(null);
   const fallbackRailRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -202,13 +206,14 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
     }));
     const edgeMaterial = material(new THREE.LineBasicMaterial({ color: 0xe5edef, transparent: true, opacity: 0.42 }));
     // Every edition owns a fixed print and physical pad in this continuous rail.
-    const prints = coverEditions.map((_, index) => texture(new THREE.CanvasTexture(printCanvas(index))));
-    const surfaceMaterials = prints.map((map) => material(new THREE.MeshPhysicalMaterial({
+    const prints = editions.map(edition => texture(new THREE.CanvasTexture(printCanvas(edition))));
+    const surfaceMaterials = prints.map((map, index) => material(new THREE.MeshPhysicalMaterial({
       map, roughness: 0.61, metalness: 0, clearcoat: 0.22,
       clearcoatRoughness: 0.56, envMapIntensity: 0.45,
+      ...(hasMultipleEditions && editions[index].image && { color: 0x646464, clearcoat: 0.055, emissive: 0xffffff, emissiveIntensity: 0.76, emissiveMap: map, toneMapped: false }),
     })));
     const selectable: THREE.Object3D[] = [];
-    for (let i = 0; i < coverEditions.length; i += 1) {
+    for (let i = 0; i < editions.length; i += 1) {
       const pad = new THREE.Group();
       pad.position.x = i * SPACING;
       pad.userData.index = i;
@@ -236,16 +241,21 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
     let viewMix = propsRef.current.topView ? 1 : 0;
     let positioned = false;
     function loadPrints() {
-      coverEditions.forEach((_, index) => {
+      editions.forEach((edition, index) => {
+        if (!edition.image) {
+          loadedPrints += 1;
+          return;
+        }
         const image = new Image();
         image.decoding = "async";
         pendingImages.push(image);
         image.onload = () => {
           if (disposed) return;
-          const nextMap = texture(new THREE.CanvasTexture(printCanvas(index, image)));
+          const nextMap = texture(new THREE.CanvasTexture(printCanvas(edition, image)));
           loadedPrints += 1;
           const previous = surfaceMaterials[index].map;
           surfaceMaterials[index].map = nextMap;
+          if (surfaceMaterials[index].emissiveMap) surfaceMaterials[index].emissiveMap = nextMap;
           surfaceMaterials[index].needsUpdate = true;
           if (previous) { previous.dispose(); textures.delete(previous); }
           dirty = true;
@@ -255,27 +265,30 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
           // Keep the CSS emblem visible if the 3D print cannot load.
           if (!disposed) { dirty = true; start(); }
         };
-        image.src = COVER_EMBLEM;
+        image.src = edition.image;
       });
     }
 
     function updateTargets() {
       const activeIndex = dragRef.current?.intent === "horizontal"
-        ? dragRef.current.position : clampIndex(propsRef.current.active);
+        ? dragRef.current.position : propsRef.current.active;
       const mobile = bounds.width <= 749;
       const x = Math.cos(yaw) * activeIndex * SPACING;
       const z = -Math.sin(yaw) * activeIndex * SPACING;
       const aspect = bounds.width / bounds.height;
-      const viewWidth = WIDTH / (mobile ? 0.68 : 0.42);
-      const distance = Math.max(9, viewWidth / aspect / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))));
-      const angle = THREE.MathUtils.lerp(0.55, 1.565, viewMix);
-      const offset = mobile ? 0 : 0.18;
-      const frameHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance;
-      const lift = mobile ? 0 : frameHeight * 0.105;
+      const viewWidth = WIDTH / (mobile ? 0.68 : hasMultipleEditions ? 0.5 : 0.42);
+      const fovScale = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const angle = THREE.MathUtils.lerp(hasMultipleEditions ? 0.68 : 0.55, 1.565, viewMix);
+      // Fit the closest corner during the entire desk-to-overhead camera move.
+      const span = Math.sin(yaw) * WIDTH + Math.cos(yaw) * DEPTH;
+      const fitHeight = span * (Math.sin(angle) * 1.13 + Math.cos(angle) * fovScale / 2);
+      const distance = Math.max(hasMultipleEditions ? fitHeight / fovScale : 9, viewWidth / aspect / fovScale);
+      const offset = mobile || hasMultipleEditions ? 0 : 0.18;
+      const lift = hasMultipleEditions ? 0.14 * (1 - viewMix) : mobile ? 0 : fovScale * distance * 0.105;
       lookTarget.set(x + offset, -Math.cos(angle) * lift, z + Math.sin(angle) * lift);
       cameraTarget.set(lookTarget.x, lookTarget.y + Math.sin(angle) * distance, lookTarget.z + Math.cos(angle) * distance);
       rail.rotation.y = yaw;
-      if (!positioned || reducedMotion) {
+      if (!positioned || reducedMotion || dragRef.current?.intent === "horizontal") {
         cameraCurrent.copy(cameraTarget);
         lookCurrent.copy(lookTarget);
         positioned = true;
@@ -287,7 +300,7 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
       if (disposed || failed || !visible || document.hidden) return;
       const delta = Math.min(lastTime ? (time - lastTime) / 1000 : 1 / 60, 0.05);
       lastTime = time;
-      const alpha = reducedMotion ? 1 : 1 - Math.exp(-4.5 * delta);
+      const alpha = reducedMotion ? 1 : 1 - Math.exp((hasMultipleEditions ? -8.5 : -4.5) * delta);
       const targetMix = propsRef.current.topView ? 1 : 0;
       const targetYaw = propsRef.current.topView ? 0 : Math.PI / 7.2;
       yaw += (targetYaw - yaw) * alpha;
@@ -306,7 +319,7 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
         catch { failed = true; setReady(false); return; }
         dirty = false;
         rendered = true;
-        if (!revealed && loadedPrints === coverEditions.length) { revealed = true; setReady(true); }
+        if (!revealed && loadedPrints === editions.length) { revealed = true; setReady(true); }
       }
       if (moving) raf = requestAnimationFrame(tick);
     }
@@ -391,7 +404,35 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
       canvas.remove();
       scene.clear();
     };
-  }, []);
+  }, [editions, hasMultipleEditions]);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !hasMultipleEditions) return;
+    let travel = 0;
+    let lastTime = 0;
+    let snapped = false;
+    function onWheel(event: WheelEvent) {
+      if (event.ctrlKey || dragRef.current) return;
+      const horizontal = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+      if (!horizontal || (!event.shiftKey && Math.abs(horizontal) < Math.abs(event.deltaY))) return;
+      event.preventDefault();
+      // Ignore the momentum tail of a trackpad swipe. Vertical scrolling stays native.
+      if (event.timeStamp - lastTime > 160 || horizontal * travel < 0) {
+        travel = 0;
+        snapped = false;
+      }
+      lastTime = event.timeStamp;
+      travel += horizontal * (event.deltaMode === 0 ? 1 : 32);
+      if (snapped || Math.abs(travel) < 36) return;
+      snapped = true;
+      const { active, onSelect } = propsRef.current;
+      const next = clampPosition(active + Math.sign(travel), editions.length);
+      if (next !== active) onSelect(next);
+    }
+    host.addEventListener("wheel", onWheel, { passive: false });
+    return () => host.removeEventListener("wheel", onWheel);
+  }, [editions, hasMultipleEditions]);
 
   useEffect(() => { controlsRef.current?.update(); }, [active, topView]);
 
@@ -400,14 +441,16 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
     const width = event.currentTarget.clientWidth;
     const mobile = width <= 749;
     // Match the physical rail spacing closely enough that a pad follows the hand.
-    const step = Math.max(160, width * (mobile ? 0.68 : 0.42) * SPACING / WIDTH * (topView ? 1 : Math.cos(Math.PI / 7.2)));
+    const step = Math.max(160, width * (mobile ? 0.68 : 0.5) * SPACING / WIDTH * (topView ? 1 : Math.cos(Math.PI / 7.2)));
     const tile = (event.target as Element).closest<HTMLElement>("[data-edition]");
     dragRef.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
-      start: clampIndex(active), position: clampIndex(active), step, intent: "pending",
+      lastX: event.clientX, lastTime: event.timeStamp, velocity: 0,
+      start: activeIndex, position: activeIndex, step, intent: "pending",
       fallbackIndex: tile ? Number(tile.dataset.edition) : undefined,
     };
-    if (event.pointerType !== "touch") event.currentTarget.setPointerCapture(event.pointerId);
+    // Capture on the host immediately so a touch on a fallback child never changes owners mid-swipe.
+    event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
@@ -418,31 +461,39 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
     if (drag.intent === "pending") {
       if (Math.hypot(dx, dy) < 8) return;
       drag.intent = Math.abs(dx) > Math.abs(dy) * 1.2 ? "horizontal" : "vertical";
-      if (drag.intent === "horizontal") event.currentTarget.setPointerCapture(event.pointerId);
     }
     if (drag.intent !== "horizontal") return;
-    drag.position = clampPosition(drag.start - dx / drag.step);
+    const elapsed = event.timeStamp - drag.lastTime;
+    if (elapsed > 0) drag.velocity = (drag.lastX - event.clientX) / elapsed;
+    drag.lastX = event.clientX;
+    drag.lastTime = event.timeStamp;
+    const raw = drag.start - dx / drag.step;
+    const bounded = clampPosition(raw, editions.length);
+    drag.position = bounded + Math.tanh(raw - bounded) * 0.14;
     event.currentTarget.dataset.dragging = "true";
     fallbackRailRef.current?.style.setProperty("--position", String(drag.position));
     controlsRef.current?.update();
   }
 
   function finishPointer(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.type === "lostpointercapture" && event.target !== event.currentTarget) return;
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
     delete event.currentTarget.dataset.dragging;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    let next = clampIndex(propsRef.current.active);
+    let next = propsRef.current.active;
     if (event.type !== "pointercancel" && event.type !== "lostpointercapture") {
       if (drag.intent === "horizontal") {
         const dx = event.clientX - drag.x;
-        const steps = Math.abs(dx) > Math.max(42, drag.step * 0.16)
-          ? Math.max(1, Math.round(Math.abs(dx) / drag.step)) * (dx < 0 ? 1 : -1) : 0;
-        next = clampIndex(drag.start + steps);
+        const flick = event.timeStamp - drag.lastTime < 85 && Math.abs(drag.velocity) > 0.52;
+        const direction = flick ? Math.sign(drag.velocity) : -Math.sign(dx);
+        const steps = flick || Math.abs(dx) > Math.max(36, drag.step * 0.16)
+          ? Math.max(1, Math.round(Math.abs(dx) / drag.step)) : 0;
+        next = clampPosition(drag.start + direction * steps, editions.length);
       } else if (drag.intent === "pending") {
         const hit = ready ? controlsRef.current?.hit(event.clientX, event.clientY) : drag.fallbackIndex;
-        if (hit !== undefined && Number.isFinite(hit)) next = clampIndex(hit);
+        if (hit !== undefined && Number.isFinite(hit)) next = clampPosition(hit, editions.length);
       }
     }
     fallbackRailRef.current?.style.setProperty("--position", String(next));
@@ -464,13 +515,13 @@ export function GlassExplorer({ active, topView, onSelect }: GlassExplorerProps)
     >
       <div className={`${styles.fallback} ${topView ? styles.fallbackTop : ""}`}>
         <div className={styles.fallbackView}>
-          <div ref={fallbackRailRef} className={styles.fallbackRail} style={{ "--position": clampIndex(active) } as CSSProperties}>
-            {coverEditions.map((edition, index) => (
+          <div ref={fallbackRailRef} className={styles.fallbackRail} style={{ "--position": activeIndex } as CSSProperties}>
+            {editions.map((edition, index) => (
               <div
                 key={edition.id}
                 className={styles.fallbackPad}
                 data-edition={index}
-                style={{ backgroundColor: edition.color, backgroundImage: `url(${COVER_EMBLEM})` }}
+                style={{ backgroundColor: edition.color, backgroundImage: edition.image ? `url(${edition.image})` : "none" }}
               />
             ))}
           </div>

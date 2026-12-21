@@ -5,6 +5,7 @@ export const siteConfig = {
   name: "KIKORA",
   slogan: "Collect Your World",
   url: siteUrl,
+  qqGroup: "579864010",
   discordInviteUrl: "https://discord.gg/h4sKrchhHT",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@kikoragear.com",
   description:

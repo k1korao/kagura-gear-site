@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useLocale } from "@/components/LocaleProvider";
 import { glassCollectionCopy, glassCollectionIds, isGlassCollection } from "@/lib/glass-collection-copy";
+import { featuredArtist } from "@/lib/artist-editions";
 import { coverEditions, productCopy } from "@/lib/product-copy";
 import styles from "./GlassCollectionsHub.module.css";
 
@@ -46,7 +47,7 @@ export function GlassCollectionsHub() {
       {glassCollectionIds.map((id, index) => <Link key={id} href={`/explore/glass/${id}`} className={`${styles.collection} ${styles[id]}`}>
         <div className={styles.visual} aria-hidden="true">
           <span className={styles.index}>0{index + 1} / {id.toUpperCase()}</span>
-          {id === "core" ? <div className={styles.corePad}><i /><span>KIKORA / CORE</span></div> : id === "artist" ? <div className={styles.artistPad}><i /><b /><span>KIKORA / ARTIST</span></div> : <div className={styles.albumPads}><div><Image src="/brand/kikora-kunai-icon.svg" alt="" fill sizes="(max-width:760px) 65vw, 23vw" /></div></div>}
+          {id === "core" ? <div className={styles.corePad}><i /><span>KIKORA / CORE</span></div> : id === "artist" ? <div className={styles.artistPad}><Image src={featuredArtist.image} alt="" fill unoptimized style={{ objectFit: "contain" }} /></div> : <div className={styles.albumPads}><div><Image src="/brand/kikora-kunai-icon.svg" alt="" fill sizes="(max-width:760px) 65vw, 23vw" /></div></div>}
           <span className={styles.mode}>{copy.interactions[index]}</span>
           <span className={styles.arrow}>↗</span>
         </div>

@@ -3,6 +3,7 @@ import { AlbumCollection } from "@/components/AlbumCollection";
 import { CoreGlassExperience } from "@/components/CoreGlassExperience";
 import { ArtistGlassExperience } from "@/components/ArtistGlassExperience";
 import { glassCollectionIds, isGlassCollection } from "@/lib/glass-collection-copy";
+import { artistEditions, defaultArtistIndex, featuredArtist } from "@/lib/artist-editions";
 import { coverEditions, productCopy } from "@/lib/product-copy";
 import { pageMetadata } from "@/lib/metadata";
 import { getLocale } from "@/lib/locale-server";
@@ -22,6 +23,10 @@ export async function generateMetadata({ params }: PageProps) {
   return pageMetadata({
     title: concept.title,
     description: concept.story,
+    image: collection === "artist" ? {
+      url: featuredArtist.original, width: featuredArtist.width, height: featuredArtist.height,
+      alt: `Artist 001 / ${featuredArtist.artist} / ${featuredArtist[locale].note}`,
+    } : undefined,
     path: `/explore/glass/${collection}`,
   });
 }
@@ -30,8 +35,11 @@ export default async function GlassCollectionPage({ params, searchParams }: Page
   const { collection } = await params;
   if (!isGlassCollection(collection)) notFound();
   if (collection === "core") return <CoreGlassExperience />;
-  if (collection === "artist") return <ArtistGlassExperience />;
   const { art } = await searchParams;
+  if (collection === "artist") {
+    const selected = artistEditions.findIndex(edition => edition.id === art);
+    return <ArtistGlassExperience initialEdition={selected < 0 ? defaultArtistIndex : selected} />;
+  }
   const initialEdition = coverEditions.findIndex(edition => edition.id === art);
   return <main className="kagura-collection-page"><AlbumCollection initialEdition={Math.max(0, initialEdition)} /></main>;
 }

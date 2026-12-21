@@ -24,7 +24,8 @@ The default development address is `http://localhost:3000`.
 - `/about`, `/faq` and `/contact`: brand information and enquiries.
 - Shipping, returns, privacy and terms pages describe the current showcase stage.
 - Legacy shop and product routes redirect to the relevant showcase pages.
-- English and Japanese copy, keyboard controls and reduced-motion support remain available.
+- English, Japanese and Simplified Chinese copy, keyboard controls and reduced-motion support remain available.
+- The Artist glass gallery at `/explore/glass/artist` supports drag, swipe, horizontal wheel, keyboard and direct links such as `?art=artist-001`. Edit translations and swatches in `src/lib/artist-editions.ts`. The first featured illustration is by 电音蟑螂. Slots 002–004 are intentionally blank.
 
 The logo keyboard is a local visual interaction. It does not submit text or contact an external service. Product images are concepts, and do not establish stock, final specifications, prices or release dates.
 
@@ -53,7 +54,7 @@ Import the GitHub repository into Vercel and use the default Next.js build confi
 
 Add the root and `www` hostnames in Vercel Settings > Domains. Copy the exact DNS records shown there into the domain's active DNS provider. Website hosting, domain registration/DNS and mailbox delivery are separate services. Preserve existing mail-related MX, SPF, DKIM and DMARC records when changing website DNS. No commerce platform is required to run this showcase.
 
-After deploying, check the homepage, collection pages, contact page, both languages, `robots.txt` and `sitemap.xml`. Verify email delivery only with an authorized real test address.
+After deploying, check the homepage, collection pages, contact page, all three languages, `robots.txt` and `sitemap.xml`. Verify email delivery only with an authorized real test address.
 
 ## Search and assets
 

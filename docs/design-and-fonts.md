@@ -1,6 +1,6 @@
 # KIKORA design and font sources
 
-The homepage is a brand story. Product explorers live at /explore/glass, /explore/keycaps and /explore/metal. Glass has Core, Artist and Cover series. Cover-series artwork is one collection, not the overall site identity. Concept imagery does not establish final manufacturing specifications or announced collaborations.
+The homepage is a brand story. Product explorers live at /explore/glass and /explore/keycaps. Glass has Core, Artist and Cover series. Cover-series artwork is one collection, not the overall site identity. Concept imagery does not establish final manufacturing specifications or announced collaborations.
 
 ## Typography
 
@@ -24,9 +24,9 @@ Category routing is defined in src/app/explore/[category]/page.tsx. Glass collec
 
 ## Artist collectibles and localized copy — October 2026
 
-The homepage now tells a three-chapter story: independent creators, art taking physical form, and collecting as part of everyday life. Wraith/Reyna artwork and printed keycaps anchor the hero collage. Creator collaboration and future editions are explicitly in development; no invented partners, editions sold, edition sizes or production specifications are presented as established facts.
+The homepage now tells a three-chapter story: independent creators, art taking physical form, and collecting as part of everyday life. The KIKORA wordmark, monochrome glass and playable keycaps anchor the hero collage. Creator collaboration and future editions are explicitly in development; no invented partners, editions sold, edition sizes or production specifications are presented as established facts.
 
-English and Japanese have individually authored copy dictionaries. The site defaults to English; saved Chinese or unsupported language preferences fall back to English. A one-year `kagura-language` preference cookie controls server-rendered copy, document language, page metadata and customer welcome emails. Switching reloads the same URL, preserving collection hashes and the selected cover's `art` query. Browser auto-translation is discouraged with `translate="no"` and Google notranslate metadata. This is editorial localization, not a claim of human native-language sign-off.
+English, Japanese and Simplified Chinese have individually authored copy dictionaries. The site defaults to English; unsupported language preferences fall back to English. A one-year `kagura-language` preference cookie controls server-rendered copy, document language, page metadata and customer welcome emails. Switching reloads the same URL, preserving collection hashes and the selected glass edition's `art` query. Browser auto-translation is discouraged with `translate="no"` and Google notranslate metadata. This is editorial localization, not a claim of human native-language sign-off.
 
 Legacy demo cloth-pad product and collection URLs redirect into current collection pages. Their unconfirmed prices and retired purchase placeholders are no longer part of the visitor journey. Shipping and returns pages reflect the current prelaunch status.
 
@@ -36,6 +36,6 @@ The owner-supplied identity uses graffiti lettering, sharp cuts and displaced co
 
 The A wordmark with kunai and chain is used in navigation, footer, hero, product previews and social preview. `public/brand/kikora-wordmark-light.svg` is the original black A01 artwork and `kikora-wordmark-dark.svg` is white A02. Both are tightly bounded, transparent, original vector paths. The C single-letter mark is reserved for small icons and decorative emblems; it does not replace the complete website wordmark. New browser, Apple and social icons use `kikora-graffiti-*` filenames for cache separation. Older identity assets remain only for compatibility with existing references.
 
-The homepage retains its English/Japanese story, glass-finish switch, interactive keycaps, artwork carousel, collection routes and prelaunch status. Reduced-motion alternatives are retained. Current previews are design studies and do not establish final product artwork or released collaborations.
+The homepage retains its multilingual story, glass-finish switch, interactive keycaps, artwork carousel, collection routes and prelaunch status. Reduced-motion alternatives are retained. Current previews are design studies and do not establish final product artwork or released collaborations.
 
-Cover edition display names are separately authored in English and Japanese and are shared by selectors, card labels, accessibility labels and detail panels. English lettering inside the artwork remains part of the artwork; the stable `art` identifiers and chosen cover survive a locale change.
+Artist and Cover edition display names are separately authored in English, Japanese and Simplified Chinese and are shared by selectors, card labels, accessibility labels and detail panels. English lettering inside the artwork remains part of the artwork; the stable `art` identifiers and chosen cover survive a locale change.

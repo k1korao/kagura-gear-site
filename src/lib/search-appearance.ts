@@ -8,6 +8,11 @@ export const searchAppearanceCopy = {
     description: "Meet KIKORA (Kikora Gear): glass mousepads and keycaps inspired by games, anime and independent art. Explore Core, Artist and Cover collections, Keycaps Set and Artisan Keycaps, and the story behind the brand.",
     imageAlt: "KIKORA wordmark with kunai and chain on a black background",
   },
+  zh: {
+    title: "玻璃鼠标垫、键帽与画师系列",
+    description: "探索 KIKORA 受游戏、动漫和独立艺术启发的桌面收藏。浏览 Core、Artist 和 Cover 玻璃鼠标垫、键帽套装与个性键帽，了解品牌故事。",
+    imageAlt: "黑色背景上带有苦无和锁链的 KIKORA 字标",
+  },
   ja: {
     title: "ガラスマウスパッド・キーキャップとアート",
     description: "ゲームやアニメ、独立した作家の表現から生まれるKIKORA（Kikora Gear）。ガラスマウスパッドのCore・Artist・Coverシリーズ、キーキャップセット、アーティザンキーキャップとブランドの物語をご紹介します。",

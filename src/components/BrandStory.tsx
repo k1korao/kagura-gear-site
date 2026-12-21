@@ -11,13 +11,16 @@ import { supportMailto } from "@/lib/site";
 import styles from "./BrandStory.module.css";
 import { KaguraWordmark } from "./KaguraWordmark";
 import { HeroDeck } from "./HeroDeck";
+import { featuredArtist } from "@/lib/artist-editions";
 import { ArtGallery } from "./ArtGallery";
 import { MonochromePadSurface } from "./MonochromePadSurface";
 
+const MARQUEE_ZH = ["玻璃鼠标垫", "490 × 420 MM", "金属键帽", "画师系列", "收藏你的世界"];
 const MARQUEE = ["GLASS MOUSEPADS", "490 × 420 MM", "METAL KEYCAPS", "ARTIST EDITIONS", "COLLECT YOUR WORLD"];
 
 const DECK_COPY = {
   en: { pad: "KIKORA glass mousepad in white or black: move your pointer to explore the glass finish", keys: "Interactive KIKORA logo keyboard" },
+  zh: { pad: "KIKORA 黑白玻璃鼠标垫，移动指针查看表面光泽", keys: "KIKORA 互动字标键盘" },
   ja: { pad: "ホワイトとブラックの KIKORA ガラスマウスパッド：ポインターを動かしてガラスの質感をご覧ください", keys: "KIKORA ロゴで遊べるキーボード" },
 } as const;
 
@@ -133,7 +136,18 @@ export function BrandStory() {
       <div className={styles.introBottom}><a href="#manifesto">{hero.storyStart} <span aria-hidden="true">↓</span></a><p>{hero.disclaimer}</p><span>{hero.bottomLine}</span></div>
     </section>
 
-    <div className={styles.marquee} aria-hidden="true" lang="en"><div className={styles.marqueeTrack}>{[0, 1].map(copyIndex => <span key={copyIndex}>{MARQUEE.map(item => <Fragment key={item}><b>{item}</b><i>✦</i></Fragment>)}</span>)}</div></div>
+    <div className={styles.marquee} aria-hidden="true" lang={locale === "zh" ? "zh-CN" : "en"}><div className={styles.marqueeTrack}>{[0, 1].map(copyIndex => <span key={copyIndex}>{(locale === "zh" ? MARQUEE_ZH : MARQUEE).map(item => <Fragment key={item}><b>{item}</b><i>✦</i></Fragment>)}</span>)}</div></div>
+
+    <Link className={styles.featuredArtist} href="/explore/glass/artist?art=artist-001">
+      <Image src={featuredArtist.original} alt={featuredArtist[locale].note} width={featuredArtist.width} height={featuredArtist.height} unoptimized />
+      <div>
+        <p>{navigation.glass} / {navigation.collections[1].label}</p>
+        <h2>ARTIST <span>001</span></h2>
+        <p>{featuredArtist[locale].credit} <strong lang="zh-CN">{featuredArtist.artist}</strong></p>
+        <p className={styles.teaser}>{featuredArtist[locale].teaser}</p>
+        <span>{featuredArtist[locale].action} <span aria-hidden="true">↗</span></span>
+      </div>
+    </Link>
 
     <ArtGallery />
 

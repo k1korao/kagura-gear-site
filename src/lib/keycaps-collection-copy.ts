@@ -38,6 +38,37 @@ const en = {
   },
 };
 
+const zh: typeof en = {
+  hubLabel: "键帽 / 两种创作方向",
+  hubTitle: "键帽",
+  hubDescription: "从一整套的色彩节奏，到一颗键帽的表面细节。找到适合你键盘的表达。",
+  allCollections: "全部系列",
+  allKeycaps: "全部键帽系列",
+  enter: "进入系列",
+  developing: "开发中",
+  release: "订阅发售动态",
+  conceptNote: "当前为概念预览。产品规格、供货与发售信息将在后续公布。",
+  previewLabel: "设计研究 / 尚未发售",
+  collections: {
+    set: {
+      name: "键帽套装",
+      direction: "一整套的和谐",
+      description: "从配色、字符到轮廓，把整把键盘作为一幅画来设计。",
+      story: "我们尝试让每颗键帽在整套设计里找到自己的位置。这里展示的是早期构想，配列、材质与最终规格仍在打磨中。",
+      preview: "键帽套装概念预览",
+      study: "形态 / 节奏 / 色彩",
+    },
+    artisan: {
+      name: "个性键帽",
+      direction: "一颗键的个性",
+      description: "把一颗键帽当作一件小型雕塑，探索造型、表面与细节。",
+      story: "我们希望一颗键帽就能成为键盘上的亮点。这组概念设计尝试了不同的雕塑造型和金属表面，材质、适配范围及最终规格仍在开发中。",
+      preview: "个性键帽概念预览",
+      study: "造型 / 表面 / 细节",
+    },
+  },
+};
+
 const ja: typeof en = {
   hubLabel: "キーキャップ / 2つの方向性",
   hubTitle: "Keycaps",
@@ -69,4 +100,4 @@ const ja: typeof en = {
   },
 };
 
-export const keycapsCollectionCopy: Record<Locale, typeof en> = { en, ja };
+export const keycapsCollectionCopy: Record<Locale, typeof en> = { en, ja, zh };

@@ -122,6 +122,14 @@ test("Japanese signup receives a Japanese welcome and the team receives the corr
   assert.match(requests[1].email.text, /网站语言：日语/);
 });
 
+test("Chinese signup localizes both the welcome email and team notification", async () => {
+  const { route, requests } = loadRoute();
+  assert.equal((await route.POST(request({ ...validSignup, locale: "zh" }))).status, 200);
+  assert.equal(requests[0].email.subject, "欢迎订阅 KIKORA");
+  assert.match(requests[0].email.html, /lang="zh-CN"/);
+  assert.match(requests[1].email.text, /网站语言：中文/);
+});
+
 test("unknown locale uses the server locale", async () => {
   const { route, requests } = loadRoute({ locale: "ja" });
   assert.equal((await route.POST(request({ ...validSignup, locale: "untrusted" }))).status, 200);

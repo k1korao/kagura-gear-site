@@ -21,6 +21,28 @@ export const navigationCopy = {
     invitation: ["Your world.", "Worth collecting."], invitationBody: "Meet the ideas, artists and future editions taking shape at KIKORA.", updatesAction: "Follow new editions",
     copyright: "All rights reserved.", privacy: "Privacy policy", terms: "Terms of service", principles: "ART / IDENTITY / COLLECTION", supportSubject: "KIKORA support request",
   },
+  zh: {
+    home: "KIKORA 首页", primary: "主导航", expanded: "全部导航", glass: "玻璃鼠标垫", keycaps: "键帽",
+    discord: "加入 Discord", discordLabel: "加入 KikoraGear 的 Discord 社群（在新标签页打开）",
+    keycapsCollections: "键帽系列", keycapsDirections: "键帽 / 两种创作方向",
+    keycapCollections: [
+      { id: "set", label: "键帽套装", note: "为整把键盘搭配色彩与字形" },
+      { id: "artisan", label: "个性键帽", note: "指尖大小的独立作品" },
+    ],
+    hideKeycaps: "收起键帽系列", showKeycaps: "展开键帽系列",
+    glassCollections: "玻璃鼠标垫系列", glassDirections: "玻璃鼠标垫 / 三种创作方向",
+    collections: [
+      { id: "core", label: "Core 基础系列", note: "回归材质与手感" },
+      { id: "artist", label: "Artist 画师系列", note: "个人 IP 与独立视角" },
+      { id: "covers", label: "Cover 封面系列", note: "音乐与游戏的再创作" },
+    ],
+    openMenu: "打开导航菜单", closeMenu: "关闭导航菜单", menu: "菜单", close: "关闭", exploreObjects: "探索作品",
+    hideGlass: "收起玻璃鼠标垫系列", showGlass: "展开玻璃鼠标垫系列", story: "我们的世界", about: "品牌故事", contact: "联系我们", faq: "常见问题", updates: "作品动态",
+    brand: ["让创作者的世界，成为你的收藏。", "独立艺术 / 个人 IP / 日常收藏"],
+    explore: "作品方向", information: "了解 KIKORA", shipping: "配送说明", returns: "退换说明", status: "系列筹备中",
+    invitation: ["你的世界，", "值得被收藏。"], invitationBody: "关注 KIKORA 正在酝酿的创作者故事与新系列。", updatesAction: "关注新作品",
+    copyright: "保留所有权利。", privacy: "隐私政策", terms: "服务条款", principles: "艺术 / 自我表达 / 收藏", supportSubject: "品牌与售后咨询 / KIKORA",
+  },
   ja: {
     discord: "Discord に参加", discordLabel: "KikoraGear の Discord コミュニティに参加（新しいタブで開きます）",
     home: "KIKORA ホーム", primary: "メインナビゲーション", expanded: "すべてのメニュー", glass: "ガラスマウスパッド", keycaps: "キーキャップ",

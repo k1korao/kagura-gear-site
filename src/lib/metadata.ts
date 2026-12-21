@@ -34,7 +34,7 @@ export async function pageMetadata({ title, description, path, image }: PageMeta
     },
     openGraph: {
       type: "website",
-      locale: { en: "en_US", ja: "ja_JP" }[locale],
+      locale: { en: "en_US", ja: "ja_JP", zh: "zh_CN" }[locale],
       title: fullTitle,
       description,
       url,

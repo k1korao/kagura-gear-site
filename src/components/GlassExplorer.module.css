@@ -10,7 +10,12 @@
   user-select: none;
 }
 
-.stage[data-interactive="true"] { cursor: grab; }
+.stage[data-interactive="true"] { cursor: grab; container-type: size; }
+.stage[data-interactive="true"] .fallback { --pad-width: min(50cqw, 100cqh); }
+.stage[data-interactive="true"] .fallbackView { top: 48%; }
+@container (max-width: 749px) {
+  .stage[data-interactive="true"] .fallback { --pad-width: min(68cqw, 100cqh); }
+}
 
 .stage[data-dragging="true"] { cursor: grabbing; }
 
@@ -22,11 +27,11 @@
   height: 100%;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 450ms ease;
+  transition: opacity 190ms ease;
 }
 
 .ready .canvas { opacity: 1; }
-.ready .fallback { opacity: 0; visibility: hidden; pointer-events: none; }
+.ready .fallback { opacity: 0; pointer-events: none; }
 
 .fallback {
   --pad-width: clamp(280px, 44vw, 820px);
@@ -35,7 +40,7 @@
   inset: 0;
   perspective: 1400px;
   opacity: 1;
-  transition: opacity 350ms ease;
+  transition: opacity 190ms ease;
 }
 
 .fallbackView {

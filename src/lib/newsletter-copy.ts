@@ -1,5 +1,6 @@
 import type { Locale } from "./locale";
 export const newsletterEmailCopy = {
   en: { subject: "Welcome to KIKORA's next chapter", heading: "COLLECT YOUR WORLD.", body: "Thanks for following KIKORA. Our glass mousepads and metal keycaps are still taking shape; the designs on our site are concepts. We'll share what's next as the collections develop.", glass: "Glass mousepads", metal: "Metal keycaps", unsubscribe: "This message was sent to the address you signed up with. To stop receiving updates, reply to this email and ask to unsubscribe.", fallback: "KIKORA email updates", request: "Please add this email address to the KIKORA update list: " },
+  zh: { subject: "欢迎订阅 KIKORA", heading: "收藏你的世界。", body: "谢谢你关注 KIKORA。玻璃鼠标垫和金属键帽仍在开发中，网站目前展示的是概念设计。我们会通过邮件与你分享新作品和系列进展。", glass: "玻璃鼠标垫", metal: "金属键帽", unsubscribe: "你收到这封邮件是因为使用此邮箱订阅了 KIKORA。若想取消订阅，请直接回复这封邮件并注明退订。", fallback: "订阅 KIKORA 动态", request: "我想用这个邮箱订阅 KIKORA 动态：" },
   ja: { subject: "KIKORAへようこそ", heading: "作家の世界を、あなたのコレクションに。", body: "KIKORAにご関心をお寄せいただき、ありがとうございます。ガラスマウスパッドとメタルキーキャップは現在企画・開発中です。サイトではデザインコンセプトをご紹介しています。これからの進捗をメールでお届けします。", glass: "ガラスマウスパッド", metal: "メタルキーキャップ", unsubscribe: "ご登録いただいたメールアドレスにお送りしています。配信の停止をご希望の場合は、このメールにその旨をご返信ください。", fallback: "KIKORAのお知らせを受け取る", request: "以下のメールアドレスでKIKORAのお知らせを希望します：" },
 } satisfies Record<Locale, Record<string, string>>;

@@ -18,6 +18,13 @@ const COPY = {
     prev: "Previous finish", next: "Next finish", format: "GLASS PAD / CONCEPT", status: "Glass mousepad concept — in development.",
     pads: ["White glass mousepad concept", "Black glass mousepad concept"],
   },
+  zh: {
+    label: "KIKORA / 单色概念",
+    title: ["纯粹的玻璃。", "纯粹的 KIKORA。"],
+    copy: "白与黑，玻璃表面只留下 KIKORA 的名字。左右滑动，看看哪一款更适合你的桌面。",
+    prev: "上一款", next: "下一款", format: "玻璃垫 / 概念", status: "玻璃鼠标垫概念设计，开发中。",
+    pads: ["白色玻璃鼠标垫概念", "黑色玻璃鼠标垫概念"],
+  },
   ja: {
     label: "KIKORA / MONOCHROME CONCEPTS",
     title: ["白と黒。", "KIKORAのかたち。"],
@@ -28,7 +35,9 @@ const COPY = {
 } as const;
 
 export function ArtGallery() {
-  const copy = COPY[useLocale()];
+  const locale = useLocale();
+  const copy = COPY[locale];
+  const title = (pad: typeof PADS[number]) => locale === "zh" ? (pad.tone === "black" ? "黑色" : "白色") : pad.title;
   const [active, setActive] = useState(0);
   const drag = useRef<{ x: number; moved: boolean; index: number | null } | null>(null);
   const wheelLock = useRef(0);
@@ -106,15 +115,15 @@ export function ArtGallery() {
         <div className={styles.slab}>
           <MonochromePadSurface tone={pad.tone} />
         </div>
-        <div className={styles.caption}><span>{pad.title}</span><span>{copy.format}</span></div>
+        <div className={styles.caption}><span>{title(pad)}</span><span>{copy.format}</span></div>
       </article>)}
     </div>
 
     <div className={styles.controls}>
       <button type="button" onClick={() => go(-1)} aria-label={copy.prev}>←</button>
-      <div className={styles.choices}>{PADS.map((pad, index) => <button key={pad.tone} type="button" aria-label={copy.pads[index]} aria-pressed={index === active} onClick={() => setActive(index)}><span className={styles.swatch} data-tone={pad.tone} aria-hidden="true" />{pad.title}</button>)}</div>
+      <div className={styles.choices}>{PADS.map((pad, index) => <button key={pad.tone} type="button" aria-label={copy.pads[index]} aria-pressed={index === active} onClick={() => setActive(index)}><span className={styles.swatch} data-tone={pad.tone} aria-hidden="true" />{title(pad)}</button>)}</div>
       <button type="button" onClick={() => go(1)} aria-label={copy.next}>→</button>
     </div>
-    <p className={styles.status} aria-live="polite"><b>{PADS[active].title}</b> — {copy.status}</p>
+    <p className={styles.status} aria-live="polite"><b>{title(PADS[active])}</b> — {copy.status}</p>
   </section>;
 }
