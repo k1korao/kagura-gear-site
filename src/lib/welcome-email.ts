@@ -4,6 +4,8 @@ import { absoluteUrl, siteConfig } from "./site";
 
 export function buildWelcomeEmail(locale: Locale) {
   const copy = newsletterEmailCopy[locale];
+  const languages: Locale[] = locale === "ja" ? ["ja", "en", "zh"] : locale === "zh" ? ["zh", "en"] : ["en", "zh"];
+  const secondary = languages.slice(1);
   const home = absoluteUrl();
   const artist = absoluteUrl("/explore/glass/artist?art=artist-001");
   const glass = absoluteUrl("/explore/glass");
@@ -15,9 +17,12 @@ export function buildWelcomeEmail(locale: Locale) {
   }[locale];
   const address = siteConfig.supportEmail;
   const text = [
-    copy.heading, copy.status, "", copy.opening, "", copy.story, "", copy.next, "",
+    ...languages.flatMap(language => {
+      const line = newsletterEmailCopy[language];
+      return [line.heading, line.status, "", line.story, line.next, ""];
+    }),
     copy.action, artist, "", copy.glass, glass, copy.keycaps, keycaps, "",
-    "KIKORA STUDIO", address, "", copy.unsubscribe,
+    "KIKORA STUDIO", address, "", ...languages.map(language => newsletterEmailCopy[language].unsubscribe),
   ].join("\n");
 
   // Use only fixed, localized copy and first-party links. Keep a solid fallback
@@ -63,12 +68,18 @@ export function buildWelcomeEmail(locale: Locale) {
 <h1 class="headline" style="margin:0;font-size:34px;line-height:1.3;font-weight:600">${copy.heading}</h1>
 </td></tr>
 <tr><td class="inset" style="padding:18px 40px 24px;font-size:16px;line-height:1.85">
-<p style="margin:0 0 12px">${copy.opening}</p>
 <p style="margin:0 0 12px">${copy.story}</p>
-<p style="margin:0 0 25px">${copy.next}</p>
+<p style="margin:0 0 20px">${copy.next}</p>
+${secondary.map(language => {
+    const other = newsletterEmailCopy[language];
+    return `<div lang="${htmlLanguages[language]}" style="border-top:1px solid #cdd3d8;margin:0 0 22px;padding-top:18px">
+<h2 style="margin:0 0 8px;font-size:20px;line-height:1.4;font-weight:600">${other.heading}</h2>
+<p style="margin:0;font-size:15px;line-height:1.65">${other.story} ${other.next}</p>
+</div>`;
+  }).join("")}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td align="center" bgcolor="#dfe8ec" style="${pearl};border:1px solid #bdc7d0;border-radius:4px">
-<a class="pearl" href="${artist}" style="${link};display:block;font-size:16px;line-height:24px;padding:14px 16px">${copy.action} &nbsp; &rarr;</a>
+<a class="pearl" href="${artist}" style="${link};display:block;font-size:16px;line-height:24px;padding:14px 16px">${locale === "zh" ? "预览 / Preview Artist 001" : locale === "en" ? "Preview Artist 001 / 预览" : copy.action} &nbsp; &rarr;</a>
 </td></tr></table>
 <p style="margin:22px 0 0;text-align:center;font-size:14px">
 <a href="${glass}" style="${link}">${copy.glass}</a>
@@ -76,7 +87,7 @@ export function buildWelcomeEmail(locale: Locale) {
 <a href="${keycaps}" style="${link}">${copy.keycaps}</a></p>
 </td></tr>
 <tr><td class="notes inset" style="border-top:1px solid #d7d9dc;padding:22px 40px 28px;color:#555963;font-size:13px;line-height:1.8">
-<p style="margin:0 0 10px">${copy.unsubscribe}</p>
+${languages.map(language => `<p lang="${htmlLanguages[language]}" style="margin:0 0 6px">${newsletterEmailCopy[language].unsubscribe}</p>`).join("")}
 <a href="mailto:${address}?subject=UNSUBSCRIBE" style="color:#505560;text-decoration:underline">${copy.stop}</a>
 &nbsp; / &nbsp; <a href="mailto:${address}" style="color:#505560;text-decoration:none">${address}</a>
 </td></tr>

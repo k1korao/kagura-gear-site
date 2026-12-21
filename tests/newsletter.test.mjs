@@ -172,6 +172,9 @@ test("studio letters use public product URLs, a PNG brand mark and accessible pl
     assert.ok(html.includes(`mailto:${publicInbox}?subject=UNSUBSCRIBE`));
     for (const content of [html, text]) {
       assert.ok(!content.includes(validSignup.email));
+      assert.ok(content.includes("欢迎加入 KIKORA"));
+      assert.ok(content.includes("Welcome to KIKORA"));
+      assert.ok(content.includes("电音蟑螂"));
       for (const path of ["glass", "glass/artist?art=artist-001", "keycaps"]) {
         assert.ok(content.includes("https://kikoragear.com/explore/" + path));
       }
