@@ -78,7 +78,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  const theme = (await cookies()).get(themeCookie)?.value === "dark" ? "dark" : "light";
+  const theme = (await cookies()).get(themeCookie)?.value === "light" ? "light" : "dark";
   return (
     <html lang={htmlLanguages[locale]} translate="no" data-theme={theme}>
       <body>
