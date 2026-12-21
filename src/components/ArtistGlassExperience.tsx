@@ -18,7 +18,7 @@ const GlassExplorer = dynamic(() => import("./GlassExplorer").then(module => mod
 
 const translations = {
   en: {
-    inspect: "Inspect", swipe: "Turn dial", pickUp: "Pick up", putDown: "Put down",
+    inspect: "Inspect", swipe: "Browse editions", pickUp: "Pick up", putDown: "Put down",
     side: "Choose a side", front: "Artwork side", underside: "Underside · Base", baseNote: "Underside concept only. The custom base pattern, material and final construction are still to be confirmed.",
     view: "Choose a view", views: ["Overview", "Surface", "Edge"], viewer: "Artist glass mousepad concept model", keyboard: "Use left and right arrows to turn, up and down to tilt, and Home to reset.", tilt: "Tilt", turn: "Rotation", reset: "Reset view",
     back: "Glass mousepads / All collections", label: "02 / ARTIST EDITIONS", title: "A flash of red on a quiet desk.", intro: "Black keys. A white mouse. And a single streak of scarlet between them. For Artist 001, 电音蟑螂 captures the split second a character bursts through a shower of shards.",
@@ -38,7 +38,7 @@ const translations = {
     dimension: "设计尺寸", specNote: "厚度、表面工艺与底部结构仍在开发中。", invitation: "下一幅作品，也许来自你的世界。", invitationText: "面向独立画师与个人 IP 创作者。欢迎带着作品集，和我们聊聊属于你的表达。", contact: "与我们聊聊共创", next: "继续探索", core: "Core 基础系列", covers: "Cover 专辑封面系列",
   },
   ja: {
-    inspect: "細部", swipe: "ダイヤル", pickUp: "手に取る", putDown: "元に戻す",
+    inspect: "細部", swipe: "作品を切り替える", pickUp: "手に取る", putDown: "元に戻す",
     side: "表裏を切り替える", front: "絵柄のある表面", underside: "裏面・ベース", baseNote: "裏面は構造のイメージです。専用ベースの模様・素材・最終的な構造は検討中です。",
     view: "見る角度を選ぶ", views: ["全体", "表面", "エッジ"], viewer: "Artist ガラスマウスパッドのコンセプトモデル", keyboard: "左右キーで回転、上下キーで傾きを調整。Home キーで元の角度に戻ります。", tilt: "傾き", turn: "回転", reset: "角度をリセット",
     back: "ガラスマウスパッド / すべてのシリーズ", label: "02 / ARTIST シリーズ", title: "モノトーンのデスクに、一筋の赤。", intro: "黒いキーボードと白いマウス。その間を走る鮮烈な赤。Artist 001 は、電光のように破片の中から飛び出す一瞬を电音蟑螂が描いた一枚です。",
@@ -81,7 +81,7 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
     window.history.replaceState(null, "", url);
   }
 
-  function toggleInspect() {
+  function toggleInspect(focusViewer = true) {
     if (!featured) return;
     if (inspecting) {
       changeMode(previousView.current);
@@ -91,7 +91,7 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
       selectView(0);
       changeMode("inspect");
     }
-    viewer.current?.focus({ preventScroll: true });
+    if (focusViewer) viewer.current?.focus({ preventScroll: true });
   }
 
   function selectEdition(index: number) {
@@ -141,7 +141,10 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
   }
 
   return (
-    <main className={`kagura-collection-page ${styles.page}`}>
+    <main className={`kagura-collection-page ${styles.page}`} onPointerMove={event => {
+      const light = .72 * event.clientX / window.innerWidth + .28 * event.clientY / window.innerHeight;
+      event.currentTarget.style.setProperty("--light", `${Math.round(light * 100)}%`);
+    }}>
       <div className={styles.topline}>
         <Link href="/explore/glass">↖ {text.back}</Link>
         <span>KIKORA / 490 × 420</span>
@@ -152,23 +155,19 @@ export function ArtistGlassExperience({ initialEdition, startInspect }: { initia
         <div className={styles.modes} role="group" aria-label={text.view}>
           <button type="button" aria-pressed={mode === "desk"} onClick={() => changeMode("desk")}>{copy.experience.deskView}</button>
           <button type="button" aria-pressed={mode === "top"} onClick={() => changeMode("top")}>{copy.experience.topView}</button>
-          <button type="button" disabled={!featured} aria-pressed={inspecting} onClick={toggleInspect}><Scan size={16} aria-hidden="true" />{text.inspect}</button>
+          <button type="button" disabled={!featured} aria-pressed={inspecting} onClick={() => toggleInspect()}><Scan size={16} aria-hidden="true" />{text.inspect}</button>
         </div>
       </header>
 
       <section className={styles.experience} aria-label={text.gallery} onKeyDown={navigateGallery}>
-        <div className={styles.turntable} data-inspect={inspecting} style={{ "--loading-art": featured ? `url(${edition.image})` : "none" } as CSSProperties}>
+        <div className={styles.turntable} style={{ "--loading-art": featured ? `url(${edition.image})` : "none" } as CSSProperties}>
           <div className={styles.canvasArea} ref={viewer} role="group" tabIndex={0}
             aria-label={`${text.viewer} / ${selectedTitle} / ${featured ? inspecting ? text.putDown : text.pickUp : text.swipe}`}
             aria-describedby={inspecting ? `${id}-instructions` : undefined} onKeyDown={handleKey}>
-            <div className={styles.watermark} aria-hidden="true">
-              <div><small>KIKORA / ARTIST</small><strong key={number}>0{number}</strong></div>
-              <div><span /><span /><span /><small>490 × 420</small></div>
-            </div>
             <GlassExplorer editions={artistEditions} active={active} topView={mode === "top"} onSelect={selectEdition}
-              dial={{ inspect: inspecting, back: inspecting && face === "back", angle, rotate: setAngle, toggle: toggleInspect }} />
+              dial={{ inspect: inspecting, back: inspecting && face === "back", angle, rotate: setAngle, toggle: () => toggleInspect(false) }} />
           </div>
-          {featured && <button type="button" className={styles.pickUp} onClick={toggleInspect}>
+          {featured && <button type="button" className={styles.pickUp} onClick={() => toggleInspect()}>
             {inspecting ? <Move3d size={16} /> : <Hand size={16} />}
             {inspecting ? text.putDown : text.pickUp}
           </button>}

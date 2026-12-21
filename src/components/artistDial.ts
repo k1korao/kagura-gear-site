@@ -6,7 +6,7 @@ const clamp = THREE.MathUtils.clamp;
 
 // A stationary camera, a four-stop dial, and a single visible glass plate.
 // The next print takes over when only the bevel faces the viewer.
-export function createArtistDial(host: HTMLElement, pads: THREE.Group[], initial: number) {
+export function createArtistDial(pads: THREE.Group[], initial: number) {
   const pivot = new THREE.Group();
   const carrier = new THREE.Group();
   pivot.add(carrier);
@@ -21,19 +21,29 @@ export function createArtistDial(host: HTMLElement, pads: THREE.Group[], initial
     uniforms: { phase: { value: 0 }, intensity: { value: 0 } },
     vertexShader: `
       varying vec2 tex;
+      varying vec2 facing;
       void main() {
         tex = uv;
+        facing = (normalMatrix * normal).xy;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
       }`,
     fragmentShader: `
       varying vec2 tex;
+      varying vec2 facing;
       uniform float phase;
       uniform float intensity;
       void main() {
+        // Shift the reflection with the surface normal without tinting the print texture.
+        float shift = dot(facing, vec2(4.1, -2.8)) + dot(tex, vec2(3.8, 2.2));
+        vec3 shell = mix(vec3(0.61, 0.98, 0.94), vec3(1.0, 0.72, 0.84), 0.5 + 0.5 * sin(shift));
+        shell = mix(shell, vec3(0.72, 0.71, 1.0), max(0.0, cos(shift)));
+        shell = mix(vec3(1.0, 0.98, 0.95), shell, smoothstep(0.0, 0.36, length(facing)));
         float d = abs(tex.x + 0.46 * tex.y - phase);
-        float shine = 0.16 * (1.0 - smoothstep(0.0, 0.18, d))
-                    + 0.30 * (1.0 - smoothstep(0.0, 0.008, d));
-        gl_FragColor = vec4(0.90, 0.97, 1.0, shine * intensity);
+        float shine = 0.17 * (1.0 - smoothstep(0.0, 0.22, d))
+                    + 0.12 * (1.0 - smoothstep(0.0, 0.022, d));
+        vec2 inset = min(tex, 1.0 - tex);
+        float edge = 1.0 - smoothstep(0.0, 0.008, min(inset.x, inset.y));
+        gl_FragColor = vec4(shell, shine * intensity + 0.62 * edge);
       }`,
   });
   const surface = pads[0].getObjectByName("print") as THREE.Mesh;
@@ -115,9 +125,8 @@ export function createArtistDial(host: HTMLElement, pads: THREE.Group[], initial
     camera.position.set(0, 0, distance);
     camera.lookAt(0, 0, 0);
     sheen.uniforms.phase.value = .91 + (turn + 18 * aim.x) / 52 + (pitch - 13 * aim.y) / 112 + phase * 2;
-    sheen.uniforms.intensity.value = pads[selected].userData.printed ? .20 + .46 * lift + .7 * energy : 0;
-    host.style.setProperty("--dial-angle", `${-position * 360 / pads.length}deg`);
-    host.style.setProperty("--kick", String(energy));
+    glint.visible = pads[selected].userData.printed;
+    sheen.uniforms.intensity.value = .24 + .40 * lift + .7 * energy;
     return !settled || Math.abs(pitch - tilt) + Math.abs(turn - yaw) + Math.abs(roll - bank) > .02
       || Math.abs(lift - targetLift) + Math.abs(flip - targetFlip) + aim.distanceTo(target) > .001;
   }

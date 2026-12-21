@@ -208,6 +208,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       color: 0xd1e2e4, roughness: 0.19, metalness: 0.04,
       clearcoat: 1, clearcoatRoughness: 0.1, transmission: isDial ? 0 : 0.25,
       thickness: 0.022, ior: 1.5, envMapIntensity: 0.8,
+      iridescence: isDial ? 1 : 0, iridescenceIOR: 1.38, iridescenceThicknessRange: [160, 410],
     }));
     const edgeMaterial = material(new THREE.LineBasicMaterial({ color: 0xe5edef, transparent: true, opacity: 0.42 }));
     const pads: THREE.Group[] = [];
@@ -240,7 +241,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       if (!isDial) rail.add(pad);
     }
 
-    const rotor = isDial ? createArtistDial(host, pads, propsRef.current.active) : null;
+    const rotor = isDial ? createArtistDial(pads, propsRef.current.active) : null;
     if (rotor) scene.add(rotor.pivot);
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -522,7 +523,6 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
     drag.position = bounded + Math.tanh(raw - bounded) * 0.14;
     event.currentTarget.dataset.dragging = "true";
     if (!ready && isDial) {
-      event.currentTarget.style.setProperty("--dial-angle", `${-drag.position * 360 / editions.length}deg`);
       event.currentTarget.style.setProperty("--peek", `${(drag.position - drag.start) * -46}deg`);
     }
     fallbackRailRef.current?.style.setProperty("--position", String(drag.position));
@@ -551,10 +551,7 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
         else if (hit !== undefined && Number.isFinite(hit)) next = clampPosition(hit, editions.length);
       }
     }
-    if (!ready && isDial) {
-      event.currentTarget.style.removeProperty("--peek");
-      event.currentTarget.style.removeProperty("--dial-angle");
-    }
+    if (!ready && isDial) event.currentTarget.style.removeProperty("--peek");
     fallbackRailRef.current?.style.setProperty("--position", String(next));
     if (next !== propsRef.current.active) propsRef.current.onSelect(next);
     controlsRef.current?.update();
@@ -575,10 +572,6 @@ export function GlassExplorer({ active, topView, onSelect, editions = coverPrint
       onPointerCancel={finishPointer}
       onLostPointerCapture={finishPointer}
     >
-      {dial && <div className={styles.mechanism} style={{ "--index-angle": `${-activeIndex * 360 / editions.length}deg` } as CSSProperties}>
-        <div className={styles.disc}><i /><i /><i /><i /></div>
-        <div className={styles.needle} />
-      </div>}
       <div className={`${styles.fallback} ${topView ? styles.fallbackTop : ""}`}>
         {dial ? <div key={activeIndex} className={styles.fallbackPlate} data-edition={activeIndex}
           style={{
